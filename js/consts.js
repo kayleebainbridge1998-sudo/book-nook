@@ -1,0 +1,10 @@
+export const CATS = ["Plot", "Writing", "Content", "Readability", "Characters", "World building", "Representation", "Romance", "Spice"];
+export const GENRES = ["Romance", "Romantasy", "Fantasy", "Thriller / Mystery", "Contemporary", "Horror", "Sci-fi", "Historical", "Young adult", "Non-fiction"];
+export const FORMATS = ["Paperback", "Hardcover", "Ebook", "Audiobook", "Mix"];
+export const OWN = { physical: "Owned · physical", digital: "Owned · digital", arc: "ARC", none: "Don't own it" };
+export const MOODS = ["adventurous", "dark", "emotional", "funny", "hopeful", "informative", "inspiring", "lighthearted", "mysterious", "reflective", "romantic", "sad", "tense"];
+export const PACES = ["Slow", "Medium", "Fast"];
+export const TROPES = ["enemies to lovers", "friends to lovers", "rivals to lovers", "slow burn", "forced proximity", "fake dating", "grumpy x sunshine", "found family", "chosen one", "fae", "dragons", "court intrigue", "second chance", "only one bed", "who did this to you", "morally grey", "touch her and die", "secret identity", "arranged marriage", "small town", "second-hand embarrassment", "academy", "vampires", "witches", "heist", "love triangle", "age gap", "workplace romance", "sports romance", "mafia", "monster romance", "time travel", "dual timeline", "unreliable narrator"];
+export const ARC_SOURCES = ["NetGalley", "Edelweiss", "Publisher", "Author", "Bookstagram / BookTok tour", "Other"];
+export const STATUS = { library: "Not started", tbr: "TBR", reading: "Reading", done: "Finished", dnf: "DNF", wishlist: "Wishlist" };
+export const TABS = [["shelf", "📚", "Shelf"], ["library", "📖", "Library"], ["tbr", "🔖", "TBR"], ["month", "🗓️", "Month"], ["challenges", "🏆", "Challenges"], ["stats", "📊", "Stats"]];

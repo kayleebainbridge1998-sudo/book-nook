@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Book Nook</title>
+<meta name="description" content="A cosy, private reading journal: shelves, reviews, reading calendar, challenges and stats.">
+<meta name="theme-color" content="#fbf9fe">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icons/favicon-64.png">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Book Nook">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Lora:ital,wght@0,500;0,600;1,500&family=Nunito:wght@500;700;800&display=swap">
+<script>try{var t=localStorage.getItem("bn-theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}</script>
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+<div class="app" id="app">
+  <header class="top" id="top" hidden>
+    <div class="brand"><small id="owner">My</small><b>Book Nook</b></div>
+    <button class="iconbtn" data-act="syncInfo" aria-label="Sync status">☁️<span class="badge" id="syncBadge" hidden></span></button>
+    <button class="iconbtn" data-act="themeToggle" id="themeBtn" aria-label="Switch light or dark mode">🌙</button>
+    <button class="iconbtn" data-act="settings" aria-label="Settings">⚙️</button>
+  </header>
+  <main class="screen" id="screen"><div class="spinner" aria-label="Loading" style="margin-top:40vh"></div></main>
+  <button class="fab" id="fab" data-act="addBook" hidden>+ Add book</button>
+  <nav class="tabs" id="tabs" hidden aria-label="Sections"></nav>
+  <div id="layer"></div>
+  <div id="toast" role="status" hidden></div>
+  <canvas id="fx" aria-hidden="true"></canvas>
+  <input type="file" id="upl" accept="image/*" hidden>
+  <input type="file" id="camIn" accept="image/*" capture="environment" hidden>
+</div>
+<div id="tip" hidden></div>
+<noscript><p style="padding:20px;font-family:sans-serif">Book Nook needs JavaScript turned on.</p></noscript>
+<script src="vendor/supabase.js"></script>
+<script type="module" src="js/app.js"></script>
+</body>
+</html>

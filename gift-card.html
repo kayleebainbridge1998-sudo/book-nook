@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Book Nook Gift Card</title>
+<link rel="icon" type="image/png" href="icons/favicon-64.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Nunito:wght@600;800&display=swap">
+<style>
+:root{--deep:#2e2154;--plum:#3f3666;--lav:#a99bd6;--peach:#f2c6a0;--ink:#2c2545;--muted:#6f6590}
+*{box-sizing:border-box}
+body{margin:0;background:#efeaf8;color:var(--ink);font-family:"Nunito",system-ui,sans-serif;padding:24px 16px}
+.controls{max-width:760px;margin:0 auto 20px;background:#fff;border-radius:16px;padding:16px;display:grid;gap:10px}
+.controls h1{margin:0;font-family:"Caveat",cursive;font-size:2.2rem;color:var(--plum)}
+.controls label{font-size:.75rem;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;display:grid;gap:4px}
+.controls input{font:inherit;padding:9px 12px;border:1px solid #e0d8f0;border-radius:10px;width:100%}
+.controls .row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.controls button{font:inherit;font-weight:800;border:none;border-radius:12px;padding:12px;background:var(--plum);color:#fff;cursor:pointer}
+.controls p{margin:0;color:var(--muted);font-size:.85rem}
+/* the card: two panels side by side, fold down the middle */
+.sheet{max-width:760px;margin:0 auto;display:grid;grid-template-columns:1fr 1fr;background:#fff;box-shadow:0 10px 30px #0002;aspect-ratio:2/1.4}
+.panel{position:relative;overflow:hidden;padding:28px 22px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+.front{background:radial-gradient(ellipse at 50% 20%,#5b4a9c,var(--deep) 75%);color:#fff;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.front .shelfart{width:62%;max-width:220px;border-radius:18%;box-shadow:0 12px 30px #0007}
+.front h2{font-family:"Caveat",cursive;font-size:2.6rem;margin:16px 0 0;line-height:1;font-weight:700}
+.front p{margin:8px 0 0;opacity:.85;font-size:.95rem}
+.star{position:absolute;width:4px;height:4px;border-radius:50%;background:#fff;opacity:.7}
+.bat{position:absolute;width:38px;fill:#130f24}
+.inside{background:#fbf9fe;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.inside .msg{font-family:"Caveat",cursive;font-size:1.9rem;color:var(--plum);line-height:1.1}
+.qr{width:52%;max-width:190px;margin:14px auto 8px;padding:10px;background:#fff;border-radius:14px;border:3px solid var(--lav)}
+.qr svg{display:block;width:100%;height:auto}
+.inside .scan{font-weight:800;font-size:1rem}
+.inside .tiny{font-size:.7rem;color:var(--muted);margin-top:6px;word-break:break-all}
+.inside .from{font-family:"Caveat",cursive;font-size:1.5rem;margin-top:10px;color:var(--ink)}
+.fold{max-width:760px;margin:8px auto 0;color:var(--muted);font-size:.8rem;text-align:center}
+@media (max-width:560px){.sheet{grid-template-columns:1fr;aspect-ratio:auto}.panel{min-height:420px}}
+@media print{
+  @page{size:landscape;margin:12mm}
+  body{background:#fff;padding:0}
+  .controls,.fold{display:none}
+  .sheet{box-shadow:none;max-width:none;width:100%;border:1px dashed #ccc}
+}
+</style>
+</head>
+<body>
+<div class="controls">
+  <h1>Your gift card</h1>
+  <p>Print this, fold it down the middle, and give it to Jessie. The QR code opens the welcome page with install steps for her phone.</p>
+  <div class="row"><label>To<input id="to" value="Jessie" maxlength="24"></label><label>From<input id="from" value="" placeholder="Your name" maxlength="30"></label></div>
+  <label>Message<input id="msg" value="Merry Christmas! 🦇 A cosy little home for all your books." maxlength="90"></label>
+  <button id="printBtn" type="button">Print card</button>
+</div>
+
+<div class="sheet" id="card">
+  <section class="panel front" aria-label="Front of card">
+    <span class="star" style="left:12%;top:14%"></span><span class="star" style="left:80%;top:10%"></span><span class="star" style="left:88%;top:62%"></span><span class="star" style="left:8%;top:72%"></span><span class="star" style="left:46%;top:6%"></span>
+    <span class="bat" style="left:14%;top:22%"><svg viewBox="0 0 64 30"><path d="M32 9c1.5-3 3-5 3-5l1.2 4.2C42 4 50 3 63 6c-6 2-9 6-9 12-4-4-9-4-12 0-2-3-5-4-7-3-1-.5-2-.5-3 0s-2-.5-3 0c-2-1-5 0-7 3-3-4-8-4-12 0 0-6-3-10-9-12C14 3 22 4 27.8 8.2L29 4s1.5 2 3 5z"/></svg></span>
+    <span class="bat" style="right:12%;top:30%;width:28px"><svg viewBox="0 0 64 30"><path d="M32 9c1.5-3 3-5 3-5l1.2 4.2C42 4 50 3 63 6c-6 2-9 6-9 12-4-4-9-4-12 0-2-3-5-4-7-3-1-.5-2-.5-3 0s-2-.5-3 0c-2-1-5 0-7 3-3-4-8-4-12 0 0-6-3-10-9-12C14 3 22 4 27.8 8.2L29 4s1.5 2 3 5z"/></svg></span>
+    <img class="shelfart" src="icons/icon-512.png" alt="">
+    <h2 id="frontTo">Merry Christmas, Jessie</h2>
+    <p>Your very own Book Nook</p>
+  </section>
+  <section class="panel inside" aria-label="Inside of card">
+    <div class="msg" id="msgOut"></div>
+    <div class="qr" id="qr" role="img" aria-label="QR code that opens Book Nook"></div>
+    <div class="scan">📱 Scan me to open your Book Nook</div>
+    <div class="tiny" id="link"></div>
+    <div class="from" id="fromOut"></div>
+  </section>
+</div>
+<p class="fold">The left half is the front of the card. The right half is the inside.</p>
+
+<script src="vendor/qrcode.js"></script>
+<script>
+(function(){
+  var $ = function(id){ return document.getElementById(id); };
+  function update(){
+    var to = $("to").value.trim(), from = $("from").value.trim();
+    var url = new URL("welcome.html", location.href); if (to) url.searchParams.set("to", to);
+    var qr = qrcode(0, "M"); qr.addData(url.href); qr.make();
+    $("qr").innerHTML = qr.createSvgTag({ cellSize: 6, margin: 0, scalable: true });
+    $("link").textContent = url.href.replace(/^https?:\/\//, "");
+    $("frontTo").textContent = to ? "Merry Christmas, " + to : "Merry Christmas";
+    $("msgOut").textContent = $("msg").value;
+    $("fromOut").textContent = from ? "Love, " + from : "";
+  }
+  ["to", "from", "msg"].forEach(function(id){ $(id).addEventListener("input", update); });
+  $("printBtn").onclick = function(){ window.print(); };
+  update();
+})();
+</script>
+</body>
+</html>
