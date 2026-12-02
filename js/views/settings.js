@@ -25,7 +25,7 @@ on("settings", () => {
   <h3>Rating categories</h3><p class="sub">Turn off the ones you don't use. They'll be hidden on every book.</p>
   ${CATS.map(c => `<div class="toggle">${c}<button class="sw ${hidden.has(c) ? "" : "on"}" data-act="catSw" data-c="${c}" aria-label="Show ${c}" aria-pressed="${!hidden.has(c)}"></button></div>`).join("")}
   <h3>Your shelves</h3>
-  ${(p.customShelves || []).length ? (p.customShelves || []).map(s => `<div class="toggle">${esc(s)}<button class="btn sm soft" data-act="delShelf" data-v="${esc(s)}">Remove</button></div>`).join("") : `<p class="sub">No custom shelves yet. Make one from the Shelf tab.</p>`}
+  ${(p.customShelves || []).length ? (p.customShelves || []).map(s => `<div class="toggle">${esc(s)}<button class="btn sm soft" data-act="delShelf" data-v="${esc(s)}">Remove</button></div>`).join("") : `<p class="sub">No custom shelves yet. Make one from the Home tab.</p>`}
   <h3>Your data</h3>
   <div class="btnrow"><button class="btn soft" style="flex:1" data-act="importCsv">📄 Import spreadsheet</button><button class="btn soft" style="flex:1" data-act="backup">💾 Download a copy</button></div>
   <button class="btn soft wide" style="margin-top:8px" data-act="restore">Restore from a downloaded copy</button>
