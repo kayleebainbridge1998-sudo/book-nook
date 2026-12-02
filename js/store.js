@@ -148,7 +148,7 @@ async function doSync() {
   } catch (e) {
     console.warn("sync failed", e);
     syncState.status = navigator.onLine ? "error" : "offline";
-    syncState.error = e.message || String(e);
+    syncState.error = [e.code, e.message || String(e), e.details, e.hint].filter(Boolean).join(" · ");
   }
   emit();
 }

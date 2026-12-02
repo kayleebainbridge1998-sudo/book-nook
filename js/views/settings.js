@@ -2,7 +2,7 @@
 import { esc, plural } from "../util.js";
 import { allBooks, saveMany, sync, syncState, pendingCount, exportAll, sb } from "../store.js";
 import { S, prof, setProf, ownerLabel, go } from "../state.js";
-import { on, sheet, closeSheet, toast } from "../ui.js";
+import { on, sheet, closeSheet, toast, acts } from "../ui.js";
 import { CATS } from "../consts.js";
 import { parseCSV, rowsToBooks, TEMPLATE } from "../csv.js";
 import { applyTheme } from "../theme.js";
@@ -50,7 +50,7 @@ on("delShelf", el => {
   const s = el.dataset.v; setProf({ customShelves: (prof().customShelves || []).filter(x => x !== s) });
   el.closest(".toggle").remove(); toast(`“${s}” shelf removed. The books are still in your library.`);
 });
-on("syncNow", async () => { toast("Syncing…"); await sync(); toast(syncLabel()[0]); });
+on("syncNow", async () => { toast("Syncing…"); await sync(); toast(syncLabel()[0], 4000); if (document.querySelector(".sheet") && syncState.error) acts.syncInfo(); });
 on("signOut", () => sheet(`<div class="big-q">Sign out?</div><p class="sub" style="text-align:center">${pendingCount() ? `You have ${plural(pendingCount(), "change")} that haven't synced yet. Connect to the internet first so nothing is lost.` : "Your books are safely saved to your account."}</p>
   <div class="btnrow"><button class="btn soft" style="flex:1" data-act="closeSheet">Stay signed in</button><button class="btn" style="flex:1" data-act="signOutYes">Sign out</button></div>`));
 on("signOutYes", async () => { closeSheet(); await sb.auth.signOut(); });

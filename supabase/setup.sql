@@ -19,6 +19,11 @@ create table if not exists public.profiles (
   updated_at  timestamptz not null default now()
 );
 
+-- Let signed-in people use the tables (Row Level Security below still limits them to their own rows).
+grant usage on schema public to authenticated;
+grant select, insert, update, delete on public.books to authenticated;
+grant select, insert, update, delete on public.profiles to authenticated;
+
 -- 3. Row Level Security: each person can only ever see and change their own rows.
 alter table public.books    enable row level security;
 alter table public.profiles enable row level security;

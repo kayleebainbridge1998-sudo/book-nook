@@ -92,7 +92,14 @@ on("book", el => { closeSheet(); go("book/" + el.dataset.id); });
 on("back", () => { if (history.length > 1) history.back(); else go("shelf"); });
 on("closeSheet", () => closeSheet());
 on("noop", () => { });
-on("syncInfo", () => toast(syncLabel()[0]));
+on("syncInfo", () => {
+  const [label] = syncLabel(), n = pendingCount();
+  sheet(`<div class="big-q">Sync</div><p class="sub" style="text-align:center">${esc(label)}</p>
+  ${n ? `<p class="sub" style="text-align:center">${n} ${n === 1 ? "change is" : "changes are"} saved on this device and waiting to upload.</p>` : ""}
+  ${syncState.error ? `<div class="panel"><b>Error details</b><p class="sub" style="margin:4px 0 0;overflow-wrap:anywhere;user-select:text;-webkit-user-select:text">${esc(syncState.error)}</p></div>` : ""}
+  <p class="sub" style="margin-top:10px">Signed in as ${esc(S.user?.email || "")}</p>
+  <button class="btn wide" style="margin-top:10px" data-act="syncNow">Try syncing now</button>`);
+});
 
 document.addEventListener("click", e => {
   const el = e.target.closest("[data-act]"); if (!el) return;
