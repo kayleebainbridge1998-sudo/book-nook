@@ -2,11 +2,12 @@
 
 A cosy, private reading journal that installs to the Home Screen on iPhone and Android.
 
-- **Shelf**: books on shelves (the spine grows to fit the title), current reads, search, custom shelves
+- **Home**: your reading bat in its little library, current reads, and books on shelves (the spine grows to fit the title)
 - **Library**: every book with filters, sorting and search; add by barcode, title search or typing it in
 - **TBR**: books to read next, with one tap to start reading
 - **Month**: calendar with dots for books started and finished, plus a year view
-- **Challenges**: yearly, monthly, ARC and custom goals, reading streak, bat confetti
+- **Challenges**: weekly bonus challenges plus yearly, monthly, ARC and custom goals that earn moonbeams for the bat
+- **Reading bat**: gets wiser with every book (10 levels), never gets sad; spend moonbeams on colours, outfits, furniture and new libraries, or unlock gifts through reading milestones
 - **Stats**: charts, wheels and an animated year-end Wrapped
 - Reviews with quarter stars, chilli spice ratings, category ratings, moods, tropes, quotes and reading time
 - Cover photos from Open Library / Google Books or your own camera

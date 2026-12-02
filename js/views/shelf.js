@@ -5,6 +5,7 @@ import { S, rerender, go, prof, setProf } from "../state.js";
 import { on, sheet, closeSheet, toast, coverHTML } from "../ui.js";
 import { GENRES } from "../consts.js";
 import { owned, isArcPending, shelfBlock, currentReads, bookRow, sortBooks } from "./common.js";
+import { petHome } from "./bat.js";
 
 function alerts() {
   const t = today(), out = [];
@@ -24,7 +25,7 @@ function alerts() {
 export function shelfView() {
   const p = prof(), all = allBooks();
   const readToday = (p.readDays || []).includes(today());
-  if (!all.length) return `${currentReads()}
+  if (!all.length) return `${petHome()}${currentReads()}
     <div class="empty"><b>Your shelves are empty</b>Add your first book with the Library tab, or bring in your reading history from a spreadsheet.<div class="btnrow" style="justify-content:center"><button class="btn" data-act="addBook">+ Add a book</button><button class="btn soft" data-act="importCsv">Import spreadsheet</button></div></div>`;
   let pool = all.filter(owned);
   if (S.shelfOwn === "Physical") pool = pool.filter(b => b.own === "physical");
@@ -52,7 +53,7 @@ export function shelfView() {
       }).join("")
       || `<p class="empty">No ${S.shelfOwn === "All" ? "" : S.shelfOwn.toLowerCase() + " "}books on your shelves yet.</p>`;
   }
-  return `${alerts()}${currentReads()}
+  return `${S.q ? "" : petHome()}${alerts()}${currentReads()}
   <div class="chips"><button class="chip ${readToday ? "on" : ""}" data-act="readToday">${readToday ? "✓ Read today" : "📖 I read today"}</button></div>
   <div class="search" style="margin-top:8px">🔍<input id="shelfQ" type="search" placeholder="Search ${plural(all.length, "book")}, authors, tropes…" value="${esc(S.q)}" autocomplete="off"></div>
   ${q ? "" : `<div class="chips">${["All", "Physical", "Digital", "ARCs"].map(c => `<button class="chip ${S.shelfOwn === c ? "on" : ""}" data-act="shelfOwn" data-v="${c}">${c}</button>`).join("")}<button class="chip" data-act="newShelf">+ New shelf</button></div>`}

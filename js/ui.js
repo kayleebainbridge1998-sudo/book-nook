@@ -107,18 +107,23 @@ export function initTips() {
 
 /* ---------- bats ---------- */
 export const BAT = '<svg viewBox="0 0 64 30" aria-hidden="true"><path d="M32 9c1.5-3 3-5 3-5l1.2 4.2C42 4 50 3 63 6c-6 2-9 6-9 12-4-4-9-4-12 0-2-3-5-4-7-3-1-.5-2-.5-3 0s-2-.5-3 0c-2-1-5 0-7 3-3-4-8-4-12 0 0-6-3-10-9-12C14 3 22 4 27.8 8.2L29 4s1.5 2 3 5z"/></svg>';
-export function bats() {
+/** Bat confetti. Pass { emoji: "🍆" } to mix an emoji in (used for 5-chilli books). */
+export function bats({ emoji } = {}) {
   if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
   const c = document.getElementById("fx"), app = document.querySelector(".app"), x = c.getContext("2d");
   c.width = app.clientWidth; c.height = app.clientHeight;
   const cols = ["#a99bd6", "#f2b48a", "#3f3666", "#d9638c", "#c9a24a"], batCols = ["#3f3666", "#5b4a9c", "#8a78d6", "#2c2545"];
-  const P = Array.from({ length: 100 }, (_, i) => { const isBat = i % 5 < 3; return { x: c.width / 2, y: c.height * .45, vx: (Math.random() - .5) * 12, vy: -Math.random() * 11 - 3, s: isBat ? 10 + Math.random() * 9 : 5 + Math.random() * 4, bat: isBat, bc: batCols[i % 4], c: cols[i % 5], r: Math.random() * 6, f: Math.random() * 6 }; });
+  const P = Array.from({ length: emoji ? 120 : 100 }, (_, i) => {
+    const em = emoji && i % 3 === 0, isBat = !em && i % 5 < 3;
+    return { x: c.width / 2, y: c.height * .45, vx: (Math.random() - .5) * 12, vy: -Math.random() * 11 - 3, s: isBat ? 10 + Math.random() * 9 : em ? 22 + Math.random() * 12 : 5 + Math.random() * 4, bat: isBat, em, bc: batCols[i % 4], c: cols[i % 5], r: Math.random() * 6, f: Math.random() * 6 };
+  });
   let n = 0;
   (function f() {
     x.clearRect(0, 0, c.width, c.height);
     P.forEach(p => {
       p.x += p.vx; p.y += p.vy; p.vy += p.bat ? .12 : .3; p.r += .08; p.f += .4; x.save(); x.translate(p.x, p.y);
-      if (p.bat) { x.fillStyle = p.bc; x.scale(1, .7 + Math.abs(Math.sin(p.f)) * .5); x.beginPath(); x.moveTo(-p.s, 0); x.quadraticCurveTo(-p.s / 2, -p.s / 1.3, 0, -2); x.quadraticCurveTo(p.s / 2, -p.s / 1.3, p.s, 0); x.quadraticCurveTo(p.s / 2, -p.s / 4, 0, 3); x.quadraticCurveTo(-p.s / 2, -p.s / 4, -p.s, 0); x.fill(); }
+      if (p.em) { x.rotate(Math.sin(p.r) * .6); x.font = `${Math.round(p.s)}px system-ui, sans-serif`; x.textAlign = "center"; x.textBaseline = "middle"; x.fillText(emoji, 0, 0); }
+      else if (p.bat) { x.fillStyle = p.bc; x.scale(1, .7 + Math.abs(Math.sin(p.f)) * .5); x.beginPath(); x.moveTo(-p.s, 0); x.quadraticCurveTo(-p.s / 2, -p.s / 1.3, 0, -2); x.quadraticCurveTo(p.s / 2, -p.s / 1.3, p.s, 0); x.quadraticCurveTo(p.s / 2, -p.s / 4, 0, 3); x.quadraticCurveTo(-p.s / 2, -p.s / 4, -p.s, 0); x.fill(); }
       else { x.rotate(p.r); x.fillStyle = p.c; x.fillRect(-p.s / 2, -p.s / 2, p.s, p.s * .6); }
       x.restore();
     });

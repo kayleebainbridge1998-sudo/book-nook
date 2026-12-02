@@ -6,6 +6,7 @@ import { on, sheet, closeSheet, toast, stars, chillies, coverHTML, coverImg, bat
 import { CATS, GENRES, FORMATS, OWN, MOODS, PACES, TROPES, ARC_SOURCES, STATUS } from "../consts.js";
 import { findCovers, coverColor, bakeCover } from "../lookup.js";
 import { statusPill } from "./common.js";
+import { bookWisdom, bookBeams } from "../pet.js";
 
 const num = v => (+v).toFixed(2).replace(/\.?0+$/, "");
 
@@ -125,7 +126,7 @@ export function editView() {
    <div class="field"><label for="e-favChar">Favourite character</label><input id="e-favChar" value="${esc(d.favChar || "")}"></div>
    <div class="field"><label for="e-quotes">Favourite quotes (leave an empty line between quotes)</label><textarea id="e-quotes" rows="4">${esc((d.quotes || []).join("\n\n"))}</textarea></div></div>
   <div class="edit-section"><h3>Shelves</h3>${sw("favourite", "💜 Favourite")}
-   ${shelves.length ? `<div class="chips wrap" id="shelves">${chipSet("shelves", shelves, d.shelves || [])}</div>` : `<p class="sub">Make your own shelves (Signed copies, Book club…) from the Shelf tab.</p>`}</div>
+   ${shelves.length ? `<div class="chips wrap" id="shelves">${chipSet("shelves", shelves, d.shelves || [])}</div>` : `<p class="sub">Make your own shelves (Signed copies, Book club…) from the Home tab.</p>`}</div>
   <div class="savebar"><button class="btn" style="flex:1" data-act="saveEdit">${isNew ? "Save book" : "Save changes"}</button></div>
   ${isNew ? "" : `<button class="btn danger wide" style="margin-top:6px" data-act="delBook" data-id="${d.id}">Delete this book</button>`}`;
 }
@@ -202,7 +203,8 @@ on("saveEdit", async () => {
   if (d.time === false) return toast("The finish time needs to be after the start time.");
   const prev = getBook(d.id); applyRules(d, prev);
   const isNew = !prev, newFlow = S.newFlow;
-  await saveBook(d); S.draft = null; S.newFlow = false;
+  const spicy = d.status === "done" && d.spice >= 5 && !(prev && prev.status === "done" && prev.spice >= 5);
+  await saveBook(d); if (spicy) bats({ emoji: "🍆" }); S.draft = null; S.newFlow = false;
   go("book/" + d.id);
   if (isNew && newFlow && !["done", "dnf", "wishlist", "reading"].includes(d.status)) nowSheet(d.id);
   else toast(isNew ? "Book added ✓" : "Saved ✓");
@@ -257,7 +259,10 @@ on("saveFinish", async el => {
   if (b.time && b.time.mode === "exact") { b.start = b.time.s.slice(0, 10); b.end = b.time.e.slice(0, 10); }
   b.rating = +document.getElementById("fin-st").value; b.spice = +document.getElementById("fin-sp").value;
   const r = document.getElementById("fin-rev").value.trim(); if (r) b.review = r;
-  await saveBook(b); closeSheet(); toast("Review saved ✓"); bats();
+  await saveBook(b); closeSheet();
+  const name = ((prof().pet || {}).name || "Your bat");
+  toast(`🦇 ${name} learned so much from ${b.title}! +${bookWisdom(b)} wisdom, +${bookBeams(b) + (b.review ? 5 : 0)} 🌙`, 4200);
+  bats(b.spice >= 5 ? { emoji: "🍆" } : {});
 });
 on("dnfSheet", el => {
   const b = getBook(el.dataset.id);

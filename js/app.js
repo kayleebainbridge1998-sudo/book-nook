@@ -9,7 +9,8 @@ import { libraryView, bindLibraryInputs } from "./views/library.js";
 import { bookView, editView, bindEditInputs } from "./views/book.js";
 import "./views/add.js";
 import { monthView } from "./views/month.js";
-import { challengesView, checkGoals } from "./views/challenges.js";
+import { checkGoals } from "./views/challenges.js";
+import { challengesTab, checkPet, unclaimed, meetSheet } from "./views/bat.js";
 import { statsView } from "./views/stats.js";
 import { syncLabel } from "./views/settings.js";
 import { authView, bindAuth, setAuthMode } from "./views/auth.js";
@@ -17,7 +18,7 @@ import "./share.js";
 import { esc, debounce } from "./util.js";
 
 const $ = id => document.getElementById(id);
-const VIEWS = { shelf: shelfView, library: libraryView, tbr: tbrView, month: monthView, challenges: challengesView, stats: statsView };
+const VIEWS = { shelf: shelfView, library: libraryView, tbr: tbrView, month: monthView, bat: challengesTab, challenges: challengesTab, stats: statsView };
 
 /* ---------- routing ---------- */
 function parseHash() {
@@ -35,7 +36,8 @@ function render() {
   $("syncBadge").hidden = !(syncState.status === "error" || (syncState.status === "offline" && pendingCount()));
   // tabs
   const tab = S.route === "book" || S.route === "edit" ? null : S.route;
-  $("tabs").innerHTML = TABS.map(([k, i, l]) => `<button class="tab ${tab === k ? "on" : ""}" data-act="goto" data-to="${k}" ${tab === k ? 'aria-current="page"' : ""}><span aria-hidden="true">${i}</span>${l}</button>`).join("");
+  let dot = 0; try { dot = unclaimed(); } catch { }
+  $("tabs").innerHTML = TABS.map(([k, i, l]) => `<button class="tab ${tab === k || (k === "challenges" && tab === "bat") ? "on" : ""}" data-act="goto" data-to="${k}" ${tab === k ? 'aria-current="page"' : ""}><span aria-hidden="true">${i}${k === "challenges" && dot ? '<i class="tabdot"></i>' : ""}</span>${l}</button>`).join("");
   // screen
   let html;
   try {
@@ -76,11 +78,11 @@ function stopApp() { S.user = null; resetStore(); closeSheet(); location.hash = 
 function tour() {
   if (prof().toured || isSheetOpen()) return;
   sheet(`<div class="ok"><div class="em">🦇</div><div class="big-q">Welcome to your Book Nook${prof().name ? ", " + esc(prof().name) : ""}!</div></div>
-  <div class="panel"><b>📚 Shelf</b> Your books on shelves, plus what you're reading now.<br><b>📖 Library</b> Every book you log, with its review.<br><b>🔖 TBR</b> Books you want to read next.<br><b>🗓️ Month</b> Your reading calendar.<br><b>🏆 Challenges</b> Goals and your reading streak.<br><b>📊 Stats</b> Charts, and your Wrapped at the end of the year.</div>
+  <div class="panel"><b>🏠 Home</b> Your reading bat in its little library, what you're reading now, and your shelves.<br><b>📖 Library</b> Every book you log, with its review.<br><b>🔖 TBR</b> Books you want to read next.<br><b>🗓️ Month</b> Your reading calendar.<br><b>🏆 Challenges</b> Help your reading bat grow and earn treats for its library.<br><b>📊 Stats</b> Charts, and your Wrapped at the end of the year.</div>
   <div class="btnrow"><button class="btn" style="flex:1" data-act="tourAdd">Add my first book</button><button class="btn soft" style="flex:1" data-act="tourImport">Import from Goodreads</button></div>
   <button class="linkbtn" style="display:block;margin:6px auto 0" data-act="tourDone">I'll look around first</button>`);
 }
-on("tourDone", () => { setProf({ toured: true }); closeSheet(); });
+on("tourDone", () => { setProf({ toured: true }); closeSheet(); setTimeout(meetSheet, 250); });
 on("tourAdd", () => { setProf({ toured: true }); acts.addBook(); });
 on("tourImport", () => { setProf({ toured: true }); acts.importCsv(); });
 
@@ -105,7 +107,7 @@ document.addEventListener("keydown", e => { if (e.key === "Escape" && isSheetOpe
 window.addEventListener("hashchange", () => { parseHash(); if (S.route !== "edit") S.draft = null; render(); });
 
 onChange(() => { softRender(); if (S.user) checkGoalsSoon(); });
-const checkGoalsSoon = debounce(() => { try { checkGoals(); } catch (e) { console.warn(e); } }, 800);
+const checkGoalsSoon = debounce(() => { try { checkGoals(); checkPet(); } catch (e) { console.warn(e); } }, 800);
 
 /* ---------- boot ---------- */
 (async function boot() {

@@ -5,6 +5,7 @@ import { S, rerender, prof, setProf } from "../state.js";
 import { on, sheet, closeSheet, toast, bats } from "../ui.js";
 import { GENRES } from "../consts.js";
 import { eventsByDay } from "./month.js";
+import { GOAL_REWARD } from "../pet.js";
 
 const TYPES = { manual: "I'll count it myself", genre: "Books in a genre", tbr: "Books from my TBR", pages: "Pages read", arc: "ARC reviews posted" };
 
@@ -45,20 +46,20 @@ export function streak() {
 export function checkGoals() {
   const p = prof(), cel = { ...(p.celebrated || {}) }; let fresh = null;
   goals().forEach(g => { if (g.n > 0 && g.v >= g.n && !cel[g.key]) { cel[g.key] = true; fresh = fresh || g; } });
-  if (fresh) { setProf({ celebrated: cel }); setTimeout(() => { bats(); toast(`🎉 ${fresh.name}: goal reached!`, 3500); }, 300); }
+  if (fresh) { setProf({ celebrated: cel }); setTimeout(() => { bats(); toast(`🎉 ${fresh.name}: goal reached! +${GOAL_REWARD(fresh.key)} 🌙 for your bat`, 3500); }, 300); }
 }
 
 export function challengesView() {
   const gs = goals(), s = streak();
   const pct = (v, n) => Math.min(100, Math.round(v / Math.max(1, n) * 100));
   const ringG = gs.find(g => g.ring);
-  return `<h2>Challenges</h2><p class="sub">Goals just for you. Confetti when you hit one.</p>
+  return `<h3>Reading goals</h3><p class="sub">Reaching a goal earns your bat moonbeams 🌙 (and bat confetti).</p>
   ${ringG ? `<div class="panel goal"><div class="ring" style="background:conic-gradient(var(--plum) ${pct(ringG.v, ringG.n)}%,var(--line) 0)"><div><span><b>${ringG.v}</b><br><small>of ${ringG.n}</small></span></div></div>
-    <div><b>${esc(ringG.name)}</b><div class="sub" style="margin:2px 0 0">${ringG.v >= ringG.n ? "Goal reached! 🎉 Every extra book is a bonus." : `${plural(ringG.n - ringG.v, "book")} to go`}</div></div></div>` : ""}
-  ${gs.filter(g => !g.ring).map(g => `<div class="panel"><div class="ch"><span>${g.emoji} ${esc(g.name)}</span><small>${g.v.toLocaleString()} / ${g.n.toLocaleString()}${g.unit ? " " + g.unit : ""}</small></div><div class="bar"><b style="width:${pct(g.v, g.n)}%"></b></div>
+    <div><b>${esc(ringG.name)}</b><div class="sub" style="margin:2px 0 0">${ringG.v >= ringG.n ? "Goal reached! 🎉 Every extra book is a bonus." : `${plural(ringG.n - ringG.v, "book")} to go · +${GOAL_REWARD(ringG.key)} 🌙`}</div></div></div>` : ""}
+  ${gs.filter(g => !g.ring).map(g => `<div class="panel"><div class="ch"><span>${g.emoji} ${esc(g.name)}</span><small>${g.v.toLocaleString()} / ${g.n.toLocaleString()}${g.unit ? " " + g.unit : ""} · +${GOAL_REWARD(g.key)} 🌙</small></div><div class="bar"><b style="width:${pct(g.v, g.n)}%"></b></div>
     ${g.v >= g.n ? `<div class="sub" style="margin:4px 0 0">Done! 🦇</div>` : ""}
     ${g.manual || g.id ? `<div class="mini">${g.manual ? `<button class="btn sm soft" data-act="cCount" data-id="${g.id}" data-d="-1" aria-label="Minus one">−1</button><button class="btn sm" data-act="cCount" data-id="${g.id}" data-d="1">+1</button>` : ""}<button class="btn sm soft" data-act="cDel" data-id="${g.id}">Remove</button></div>` : ""}</div>`).join("")}
-  <div class="panel"><div class="ch"><span>🔥 Reading streak</span><small>${plural(s.cur, "day")}</small></div><div class="sub" style="margin:4px 0 0">Best this year: ${plural(s.best, "day")}. Days count when you start or finish a book, or tap “I read today” on the Shelf.</div></div>
+  <div class="panel"><div class="ch"><span>🔥 Reading streak</span><small>${plural(s.cur, "day")}</small></div><div class="sub" style="margin:4px 0 0">Best this year: ${plural(s.best, "day")}. Days count when you start or finish a book, or tap “I read today” on Home.</div></div>
   <div class="btnrow"><button class="btn soft" style="flex:1" data-act="editGoals">Edit goals</button><button class="btn" style="flex:1" data-act="newChallenge">+ Custom challenge</button></div>`;
 }
 
