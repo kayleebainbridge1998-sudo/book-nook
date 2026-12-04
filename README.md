@@ -46,7 +46,8 @@ The bat is a rigged cut-out puppet built from the licensed illustration:
 
 - `img/bat/<colour>/*.webp` – the artwork cut into wings, ears, head and body (face removed), one set per fur colour
 - `art.js` – part positions and pivots, the vector face and its **expressions**
-- `wardrobe.js` – **clothing** fitted to Pip's anatomy (torso outline, arms, crown, eyes, ear) and split into attachment layers: sleeves on the wings, garments clipped to the torso, hood/scarf back behind the head, scarf front and bow tie under the chin, hats on the head, glasses on the face, bows on the ear. Add an item there and list it in `ITEMS` in `js/pet.js`.
+- `parts.js` – where each part image is drawn. **Generated** by `tools/bat_export_parts.py`; never edit by hand. Run `python3 tools/check_rig.py` after re-exporting to confirm images and positions match.
+- `wardrobe.js` – **clothing** tailored to Pip's anatomy, all in the artwork's own coordinate space. Garments are clipped to Pip's traced torso outline (no sleeves: the wings come out of the armholes); a hood or scarf back sits behind the head; scarf wraps, knots and bow ties sit in front under the chin; hats ride on the head, glasses on the face, bows on the ear, so everything moves with its body part. Add an item there and list it in `ITEMS` in `js/pet.js`.
 - `character.js` – the animation engine: springs, breathing, flapping, blinking, looking around, ear twitches, poses (fly / sit / read / nap), props and effects
 - `clips.js` – keyframed **actions** (wave, dance, celebrate, stretch, twirl…); add a clip here to give the bat a new move
 - `brain.js` – personality: what it does in the room, what it says, and how it **reacts to app events** (`batEvent("bookFinished", { book })`)

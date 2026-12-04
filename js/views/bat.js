@@ -165,7 +165,7 @@ function drawShop(first) {
   else { const sh = document.querySelector(".sheet"), st = sh.scrollTop; sh.innerHTML = `<div class="grab"></div>${html}`; sh.scrollTop = st; }
   prevBat?.destroy();
   const slot = document.querySelector(".sheet #batSlot");
-  if (slot) { prevBat = previewBat(slot, tryLook, spotsFor(tryLook)); if (sel && WARDROBE.includes(ITEMS.find(i => i.id === sel)?.slot)) prevBat.play("twirl"); else if (sel) prevBat.play("hop"); }
+  if (slot) { prevBat = previewBat(slot, tryLook, spotsFor(tryLook)); if (sel && WARDROBE.includes(ITEMS.find(i => i.id === sel)?.slot)) prevBat.play("hop").then(() => prevBat.play("proud")); else if (sel) prevBat.play("hop"); }
 }
 on("libShop", () => { shopTab = "library"; shopSlot = tabSlots("library")[0][0]; tryLook = look(pet()); sel = null; drawShop(true); });
 on("shopTab", el => { shopTab = el.dataset.v; shopSlot = tabSlots(shopTab)[0][0]; sel = null; tryLook = look(pet()); drawShop(); });

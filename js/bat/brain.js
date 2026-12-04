@@ -150,7 +150,7 @@ export function reactionFor(type, d = {}) {
     case "goalReached": return { clip: "dance", line: "goalReached", then: "celebrate" };
     case "levelUp": return { clip: "proud", line: "levelUp", then: "celebrate" };
     case "questClaimed": return { clip: "hop", line: "questClaimed", expr: "joy" };
-    case "wear": return { clip: "twirl", line: "wearNew" };
+    case "wear": return { clip: "hop", line: "wearNew", then: "proud" };
     case "room": return { clip: "inspect", line: "roomNew", then: "bounce", visit: d.spot };
     case "readToday": return { clip: "nod", line: "readToday", expr: "proud" };
     case "renamed": return { clip: "giggle", line: "renamed" };

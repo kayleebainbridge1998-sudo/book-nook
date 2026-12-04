@@ -1,7 +1,6 @@
 // Pip's wardrobe: clothing fitted to Pip's anatomy, split into layers that ride on body parts.
 //
 // Every item is a function returning pieces for these attachment layers (artwork pixel space, 760×513):
-//   wingL / wingR  – sleeves, on the wing arms (move when Pip flaps or waves)
 //   body           – garments fitted to the torso (clipped to Pip's real torso outline)
 //   bodyTop        – things behind the head but over the garment (hood, scarf back)
 //   neckFront      – in front of the chin: scarf wrap & ends, bow tie, drawstrings
@@ -21,8 +20,8 @@ export const ANATOMY = {
   hem: "M316 402C330 432 372 450 412 448C448 444 472 428 482 400",   // follows the belly's lower curve
   neck: "M306 338Q392 376 478 324",                                   // under the chin
   eyes: [[311, 237], [440, 217]],
-  armL: { from: [306, 340], to: [244, 300] },   // left wing arm near the shoulder
-  armR: { from: [478, 340], to: [500, 272] },   // right wing arm near the shoulder
+  armholeL: "M318 350C328 362 330 384 322 402",   // where the left wing leaves the body
+  armholeR: "M470 340C462 356 462 380 474 398",   // where the right wing leaves the body
   crown: { x: 362, y: 150, tilt: -9 },          // top of the head between the ears
   earR: [452, 132],                             // base of the right ear
 };
@@ -50,26 +49,14 @@ function torsoGarment(u, { base, trim, texture = "knit", design = "" }) {
     <ellipse cx="344" cy="380" rx="26" ry="40" fill="${light}" opacity=".45"/>
     <path d="${ANATOMY.hem}" fill="none" stroke="${trim}" stroke-width="24"/><path d="${ANATOMY.hem}" fill="none" stroke="url(#rib${u})" stroke-width="24"/>
     <path d="M316 390C330 420 372 438 412 436C448 432 472 416 482 388" fill="none" ${O(5)}/>
-    <path d="${ANATOMY.neck}" fill="none" stroke="${trim}" stroke-width="30"/><path d="${ANATOMY.neck}" fill="none" stroke="url(#rib${u})" stroke-width="30"/>
-    <path d="M306 352Q392 392 478 340" fill="none" ${O(5)}/>
+    <path d="${ANATOMY.neck}" fill="none" stroke="${trim}" stroke-width="34"/><path d="${ANATOMY.neck}" fill="none" stroke="url(#rib${u})" stroke-width="34"/>
+    <path d="M306 355Q392 395 478 341" fill="none" ${O(5)}/>
+    <path d="${ANATOMY.armholeL}" fill="none" stroke="${dark}" stroke-width="5" stroke-dasharray="7 5"/>
+    <path d="${ANATOMY.armholeR}" fill="none" stroke="${dark}" stroke-width="5" stroke-dasharray="7 5"/>
   </g></g>`;
 }
-/** A sleeve along a wing arm, ending in a cuff. */
-function sleeve(arm, { base, trim, texture }, u, len = 1.12) {
-  const [x1, y1] = arm.from, [x2, y2] = arm.to;
-  const ex = x1 + (x2 - x1) * len, ey = y1 + (y2 - y1) * len;
-  const ang = Math.atan2(ey - y1, ex - x1) * 180 / Math.PI, L = Math.hypot(ex - x1, ey - y1);
-  const dark = shade(base, -.2);
-  return `<g transform="translate(${x1} ${y1}) rotate(${ang})">
-    <path d="M-14 -30Q${L * .5} -34 ${L} -23L${L} 23Q${L * .5} 32 -14 32Z" fill="${base}" ${O(6)}/>
-    <path d="M-8 12Q${L * .5} 20 ${L - 4} 14L${L - 4} 21Q${L * .5} 28 -8 27Z" fill="${dark}" opacity=".55"/>
-    <path d="M0 -20Q${L * .5} -24 ${L - 10} -16" fill="none" stroke="#fff" stroke-width="5" opacity=".25"/>
-    ${texture ? `<path d="M-14 -30Q${L * .5} -34 ${L} -23L${L} 23Q${L * .5} 32 -14 32Z" fill="url(#${texture}${u})"/>` : ""}
-    <rect x="${L - 16}" y="-26" width="22" height="52" rx="9" fill="${trim}" ${O(5)}/><rect x="${L - 16}" y="-26" width="22" height="52" rx="9" fill="url(#rib${u})"/>
-  </g>`;
-}
+// A sweater is tailored to the torso only: Pip's own wings come out of the armholes at the shoulders.
 const sweater = (opts, extras = {}) => u => ({
-  wingL: sleeve(ANATOMY.armL, opts, u), wingR: sleeve(ANATOMY.armR, opts, u),
   body: torsoGarment(u, opts) + (extras.body || ""), bodyTop: extras.bodyTop || "", neckFront: extras.neckFront || "",
 });
 

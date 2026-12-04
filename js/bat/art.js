@@ -2,11 +2,9 @@
 // a vector face with expressions, and wardrobe items attached to the right body part.
 // Everything is in the illustration's own pixel space (760 × 513).
 
+import { PARTS } from "./parts.js";
+export { PARTS };
 export const SIZE = [760, 513];
-export const PARTS = {            // [x, y, w, h] of each exported part image (img/bat/<colour>/<part>.webp)
-  wingL: [3, 221, 318, 239], wingR: [440, 112, 318, 313], body: [273, 300, 264, 210],
-  earL: [137, 51, 157, 237], earR: [359, 3, 162, 231], head: [228, 98, 291, 253],
-};
 export const PIVOT = {            // joints the parts rotate around
   wingL: [302, 324], wingR: [484, 326], earL: [248, 200], earR: [462, 168],
   neck: [388, 338], base: [400, 488], center: [392, 300],
