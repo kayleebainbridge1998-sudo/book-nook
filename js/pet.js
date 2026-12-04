@@ -49,10 +49,8 @@ export function mood() {
 /* ---------- shop ---------- */
 export const SLOTS = [["fur", "Colours"], ["hat", "Hats"], ["glasses", "Glasses"], ["sweater", "Sweaters"], ["scarf", "Scarves"], ["chair", "Chairs"], ["blanket", "Blankets"], ["rug", "Rugs"], ["lamp", "Lights"], ["plant", "Plants"], ["books", "Books"], ["wallpaper", "Wallpaper"], ["theme", "Libraries"]];
 export const FUR = {
-  plum: ["#5f5874", "#4e4862", "#8f88a3"], cocoa: ["#8a6a58", "#6f5444", "#c2a690"], midnight: ["#3a3448", "#2a2536", "#6a6280"],
-  silver: ["#a7aabd", "#8a8da3", "#d9dbe6"], ginger: ["#e08a4c", "#c06e34", "#f6c39a"], lavender: ["#b9acea", "#9d8de0", "#e6dffa"],
-  mint: ["#7cc7a5", "#5fae8a", "#c4ead8"], rose: ["#f08aa8", "#d96d8d", "#fbd0dc"], golden: ["#e8bb45", "#c99c2e", "#f7e0a0"],
-  galaxy: ["#3b3a8a", "#2b2a6b", "#8a78d6"],
+  plum: ["#4a5163"], cocoa: ["#7d604f"], midnight: ["#2f2a3a"], silver: ["#9a9db0"], ginger: ["#cf7d43"], lavender: ["#a99bd8"],
+  mint: ["#70b597"], rose: ["#dd7d99"], golden: ["#d5aa3f"], galaxy: ["#35347c"],
 };
 /** Milestones unlock some things for free, like gifts. */
 export function milestones() {
@@ -60,7 +58,7 @@ export function milestones() {
   return { finished: done.length, reviews: books.filter(b => b.review).length, spicy5: done.some(b => +b.spice >= 5), fiveStar: done.some(b => +b.rating >= 5) };
 }
 export const ITEMS = [
-  { id: "plum", slot: "fur", name: "Classic plum", icon: "🟣", price: 0, starter: true },
+  { id: "plum", slot: "fur", name: "Classic charcoal", icon: "⚫", price: 0, starter: true },
   { id: "cocoa", slot: "fur", name: "Cocoa", icon: "🟤", price: 0, gift: m => m.finished >= 1, note: "Gift: finish your first book" },
   { id: "silver", slot: "fur", name: "Moon silver", icon: "⚪", price: 60 },
   { id: "lavender", slot: "fur", name: "Lavender", icon: "💜", price: 80 },
@@ -203,60 +201,55 @@ function stacksSVG(on) {
 }
 
 /** The bat (kawaii: round head, big ears and eyes, scalloped wings). Drawn sitting at (0,0). */
-export function batSVG(L, { sleepy, bookCol = "#f3a6c0", scale = 1 } = {}) {
-  const [fur, wing] = FUR[L.fur] || FUR.plum;
-  // one soft round body (head and body together), small ears, wide scalloped wings
-  const blob = "M0 -30C21 -30 29 -17 29 1C29 20 19 29 0 29C-19 29 -29 20 -29 1C-29 -17 -21 -30 0 -30Z";
-  const wingPath = "M-26 -6C-40 -20 -58 -26 -74 -19C-70 -7 -68 4 -70 13Q-62 7 -55 15Q-49 5 -41 13Q-35 5 -26 11Z";
-  const bones = `<path d="M-28 -4L-68 -16M-29 1L-54 13M-29 4L-40 12" stroke="${INK}" stroke-width="1.5" opacity=".35" fill="none"/>`;
-  const ear = "M-25 -13C-27 -24 -26 -33 -23 -40C-21 -42 -19 -41 -17 -39L-7 -27Z";
-  const earIn = "M-22 -17C-23 -24 -22 -30 -21 -34L-12 -26Z";
+/**
+ * The bat: the licensed illustration (img/bat/bat-<colour>.webp, 760×513) with clothes
+ * layered on top, Neopets-style. Clothes are drawn in the picture's own pixel space.
+ */
+const BAT_W = 760, BAT_H = 513;
+const OUT = `stroke="${INK}" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"`;
+const EYES = [[310, 240], [440, 215]];
+export function batSVG(L, { sleepy, scale = 0.25 } = {}) {
+  const furId = FUR[L.fur] ? L.fur : "plum", lid = FUR[furId][0];
+  const head = (inner) => `<g transform="rotate(-10 375 150)">${inner}</g>`;
   const hat = {
-    beanie: `<path d="M-21 -20q21 -30 42 0z" fill="#f08aa8"/><rect x="-23" y="-25" width="46" height="9" rx="4.5" fill="#d96d8d"/><circle cx="0" cy="-42" r="6" fill="#fdf0e2"/>`,
-    beret: `<ellipse cx="4" cy="-29" rx="22" ry="8" fill="#e0565b" transform="rotate(-12 4 -29)"/><path d="M8 -36v-6" stroke-width="3"/>`,
-    witch: `<ellipse cx="0" cy="-26" rx="31" ry="6" fill="#3b2c6e"/><path d="M-16 -27l16 -40 6 6 -6 6 14 28z" fill="#3b2c6e"/><path d="M-14 -31h27" stroke="#c9a24a" stroke-width="4"/>`,
-    santa: `<path d="M-20 -24q10 -30 32 -22l10 18z" fill="#e0565b"/><rect x="-24" y="-29" width="46" height="10" rx="5" fill="#fff"/><circle cx="24" cy="-30" r="6" fill="#fff"/>`,
-    crown: `<path d="M-15 -25l2 -17 8 8 5 -12 5 12 8 -8 2 17z" fill="#f2c94c"/><circle cx="0" cy="-34" r="2.5" fill="#f08aa8" stroke-width="1.2"/>`,
-    grad: `<path d="M-26 -34l26 -9 26 9 -26 9z" fill="#3b2c6e"/><path d="M-13 -30v8h26v-8" fill="#3b2c6e"/><path d="M20 -32v15" stroke="#f2c94c" stroke-width="2"/><circle cx="20" cy="-16" r="3" fill="#f2c94c" stroke-width="1.2"/>`,
+    beanie: head(`<path d="M298 160Q300 70 375 68Q450 70 452 160z" fill="#f08aa8" ${OUT}/><path d="M330 96q45-20 90 0" stroke="#d96d8d" stroke-width="7" fill="none"/><rect x="290" y="146" width="170" height="30" rx="15" fill="#d96d8d" ${OUT}/><circle cx="375" cy="62" r="18" fill="#fdf0e2" ${OUT}/>`),
+    beret: head(`<ellipse cx="388" cy="132" rx="92" ry="30" fill="#e0565b" ${OUT} transform="rotate(-10 388 132)"/><path d="M395 104v-18" ${OUT}/>`),
+    witch: head(`<ellipse cx="375" cy="152" rx="128" ry="24" fill="#3b2c6e" ${OUT}/><path d="M318 150Q340 70 372 20Q380 6 392 18l-12 14 18 4Q405 90 432 150z" fill="#3b2c6e" ${OUT}/><path d="M326 130h100" stroke="#c9a24a" stroke-width="14"/><rect x="363" y="122" width="22" height="16" rx="3" fill="#f2c94c" ${OUT}/>`),
+    santa: head(`<path d="M300 158Q306 70 380 62Q450 60 488 120L470 132Q440 100 440 158z" fill="#e0565b" ${OUT}/><rect x="292" y="146" width="164" height="30" rx="15" fill="#fff" ${OUT}/><circle cx="482" cy="132" r="18" fill="#fff" ${OUT}/>`),
+    crown: head(`<path d="M318 160l-6-62 34 28 29-46 29 46 34-28-6 62z" fill="#f2c94c" ${OUT}/><circle cx="375" cy="130" r="9" fill="#f08aa8" ${OUT}/><circle cx="335" cy="140" r="6" fill="#8cc3d9" stroke="${INK}" stroke-width="4"/><circle cx="415" cy="140" r="6" fill="#8cc3d9" stroke="${INK}" stroke-width="4"/>`),
+    grad: head(`<path d="M322 160v-26h106v26q-53 14-106 0z" fill="#3b2c6e" ${OUT}/><path d="M375 88l112 34-112 34-112-34z" fill="#3b2c6e" ${OUT}/><path d="M470 128v52" stroke="#f2c94c" stroke-width="6"/><circle cx="470" cy="186" r="10" fill="#f2c94c" ${OUT}/><circle cx="375" cy="122" r="7" fill="#f2c94c"/>`),
   }[L.hat] || "";
+  const [[lx, ly], [rx, ry]] = EYES;
+  const heart = (x, y) => `<path d="M${x} ${y + 34}l-36-34a20 20 0 0 1 36-26a20 20 0 0 1 36 26z" fill="#f08aa877" stroke="#d14d78" stroke-width="7" stroke-linejoin="round"/>`;
+  const starP = (x, y) => `<path d="M${x} ${y - 46}l13 28 31 4-23 21 6 31-27-15-27 15 6-31-23-21 31-4z" fill="#f2c94c77" stroke="#c9a24a" stroke-width="6" stroke-linejoin="round"/>`;
   const glasses = {
-    round: `<g fill="#ffffff40" stroke-width="2.2"><circle cx="-11" cy="-4" r="7.5"/><circle cx="11" cy="-4" r="7.5"/><path d="M-3.5 -5h7"/></g>`,
-    heartg: `<g fill="#f08aa866" stroke="#d14d78" stroke-width="2.2"><path d="M-11 4l-8 -8a4.6 4.6 0 0 1 8 -5a4.6 4.6 0 0 1 8 5z"/><path d="M11 4l-8 -8a4.6 4.6 0 0 1 8 -5a4.6 4.6 0 0 1 8 5z"/></g>`,
-    starg: `<g fill="#f2c94c66" stroke="#c9a24a" stroke-width="2"><path d="M-11 -14l2.6 5.6 6 .7 -4.5 4 1.3 6 -5.4 -3.1 -5.4 3.1 1.3 -6 -4.5 -4 6 -.7z"/><path d="M11 -14l2.6 5.6 6 .7 -4.5 4 1.3 6 -5.4 -3.1 -5.4 3.1 1.3 -6 -4.5 -4 6 -.7z"/></g>`,
+    round: `<g fill="#ffffff33" ${OUT}><circle cx="${lx}" cy="${ly}" r="44"/><circle cx="${rx}" cy="${ry}" r="44"/></g><path d="M352 232q24-14 46-20" ${OUT} fill="none"/><path d="M266 246l-28 4M484 205l26-10" ${OUT}/>`,
+    heartg: `${heart(lx, ly)}${heart(rx, ry)}<path d="M346 238q28-16 58-24" stroke="#d14d78" stroke-width="7" fill="none"/>`,
+    starg: `${starP(lx, ly)}${starP(rx, ry)}<path d="M350 234q26-14 50-20" stroke="#c9a24a" stroke-width="6" fill="none"/>`,
   }[L.glasses] || "";
-  const swBase = "M-29 8H29C28 22 18 29 0 29C-18 29 -28 22 -29 8Z";
   const sw = {
-    lav: [`#c9bdf0`, ""], stripe: [`#fdf0e2`, [0, 1].map(i => `<path d="M-27 ${14 + i * 7}h54" stroke="#f08aa8" stroke-width="3.5"/>`).join("")],
-    cable: [`#f6efe2`, `<path d="M-8 10q4 4 0 8t0 8M8 10q-4 4 0 8t0 8" stroke="#ddd0b8" stroke-width="2.5" fill="none"/>`],
-    xmas: [`#3f8a6a`, `<path d="M-24 13h48" stroke="#fff" stroke-width="2.5" stroke-dasharray="3 3"/><path d="M-18 22h36" stroke="#e0565b" stroke-width="3"/>`],
+    lav: ["#c9bdf0", ""],
+    stripe: ["#fdf0e2", `<path d="M322 398q80 14 162-4M326 434q76 12 152-4" stroke="#f08aa8" stroke-width="14" fill="none"/>`],
+    cable: ["#f6efe2", `<path d="M362 370q14 16 0 32t0 32 0 30M440 368q-14 16 0 32t0 32 0 30" stroke="#ddd0b8" stroke-width="9" fill="none"/>`],
+    xmas: ["#3f8a6a", `<path d="M324 392q80 14 160-4" stroke="#fff" stroke-width="9" stroke-dasharray="12 12" fill="none"/><path d="M400 404l26 40h-52z" fill="#9fd9b9" stroke="${INK}" stroke-width="5" stroke-linejoin="round"/><circle cx="400" cy="400" r="7" fill="#f2c94c"/><path d="M330 446q70 12 140-4" stroke="#e0565b" stroke-width="11" fill="none"/>`],
   }[L.sweater];
-  const scarf = { red: "#e0565b", mint: "#7cc7a5" }[L.scarf];
-  const eyes = sleepy
-    ? `<path d="M-15 -3q4 4 8 0M7 -3q4 4 8 0" stroke-width="2.4" fill="none"/>`
-    : `<g class="blink"><ellipse cx="-11" cy="-4" rx="3.8" ry="4.4" fill="${INK}" ${no}/><ellipse cx="11" cy="-4" rx="3.8" ry="4.4" fill="${INK}" ${no}/><circle cx="-9.8" cy="-5.8" r="1.3" fill="#fff" ${no}/><circle cx="12.2" cy="-5.8" r="1.3" fill="#fff" ${no}/></g>`;
-  return `<g transform="scale(${scale})" stroke="${INK}" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round">
-   <g class="breathe">
-    <g class="wing"><path d="${wingPath}" fill="${wing}"/>${bones}</g>
-    <g transform="scale(-1 1)"><g class="wing wing2"><path d="${wingPath}" fill="${wing}"/>${bones}</g></g>
-    <path d="${ear}" fill="${fur}"/><path d="${ear}" fill="${fur}" transform="scale(-1 1)"/>
-    <path d="${earIn}" fill="#e9a3b4" ${no}/><path d="${earIn}" fill="#e9a3b4" ${no} transform="scale(-1 1)"/>
-    <ellipse cx="-9" cy="29" rx="5" ry="3.5" fill="${fur}"/><ellipse cx="9" cy="29" rx="5" ry="3.5" fill="${fur}"/>
-    <path d="${blob}" fill="${fur}"/>
-    ${sw ? `<path d="${swBase}" fill="${sw[0]}"/>${sw[1]}` : ""}
-    ${scarf ? `<path d="M-28 4q28 10 56 0v7q-28 10 -56 0z" fill="${scarf}"/><path d="M12 9l3 14 7 -2 -3 -13z" fill="${scarf}"/>` : ""}
-    <rect x="-12" y="11" width="24" height="16" rx="2.5" fill="${bookCol}" transform="rotate(-5)"/><path d="M0 12v14" stroke-width="1.6" transform="rotate(-5)"/>
-    <ellipse cx="-13" cy="19" rx="4" ry="3.5" fill="${fur}"/><ellipse cx="13" cy="18" rx="4" ry="3.5" fill="${fur}"/>
-    ${eyes}
-    <ellipse cx="-17" cy="4" rx="4.5" ry="2.8" fill="#eaa0b0" opacity=".9" ${no}/><ellipse cx="17" cy="4" rx="4.5" ry="2.8" fill="#eaa0b0" opacity=".9" ${no}/>
-    <path d="M-3.5 3q3.5 3.5 7 0" stroke-width="2.1" fill="none"/>
-    ${glasses}${hat}
+  const sweater = sw ? `<path d="M318 352C310 400 318 450 345 466C380 482 440 480 466 463C490 446 494 396 483 350Q400 370 318 352Z" fill="${sw[0]}" ${OUT}/>${sw[1]}` : "";
+  const scarfC = { red: ["#e0565b", "#b9404a"], mint: ["#7cc7a5", "#5aa585"] }[L.scarf];
+  const scarf = scarfC ? `<path d="M310 352Q400 378 490 344L494 374Q400 410 308 382Z" fill="${scarfC[0]}" ${OUT}/><path d="M440 380l22 84 34-10-20-80z" fill="${scarfC[0]}" ${OUT}/><path d="M448 452l40-12" stroke="${scarfC[1]}" stroke-width="6"/><path d="M340 372q60 16 120 0" stroke="${scarfC[1]}" stroke-width="5" fill="none"/>` : "";
+  const lids = EYES.map(([x, y]) => `<circle cx="${x}" cy="${y}" r="38" fill="${lid}" ${OUT}/><path d="M${x - 24} ${y + 2}q24 20 48 0" ${OUT} fill="none"/>`).join("");
+  return `<g transform="scale(${scale}) translate(${-BAT_W / 2} ${-BAT_H / 2})">
+   <g class="bob">
+    <image href="img/bat/bat-${furId}.webp" width="${BAT_W}" height="${BAT_H}"/>
+    ${sweater}${scarf}
+    <g class="${sleepy ? "" : "lids"}">${lids}</g>
+    ${sleepy ? "" : glasses}${hat}
    </g></g>`;
 }
 
 /** Whole room. `L` is the look (slots → item ids). */
 export function roomSVG(L, { sleepy, bookCols = [], readingCol } = {}) {
   const t = THEMES[L.theme] || THEMES.cosy, wp = wallpaper(L.wallpaper, t);
-  const batY = L.chair === "beanbag" ? 146 : L.chair === "rocking" ? 136 : 132;
+  const batY = 112;
   return `<svg viewBox="0 0 360 250" class="room" role="img" aria-label="Your bat's little library">
   <defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${t.sky[0]}"/><stop offset="1" stop-color="${t.sky[1]}"/></linearGradient>${wp}</defs>
   <rect width="360" height="200" fill="${t.wall}"/>${wp ? `<rect width="360" height="200" fill="url(#wp)"/>` : ""}
@@ -270,7 +263,7 @@ export function roomSVG(L, { sleepy, bookCols = [], readingCol } = {}) {
    ${chairSVG(L.chair)}${blanketSVG(L.blanket)}
    ${L.lamp && L.lamp !== "fairy" ? lampSVG(L.lamp) : ""}${plantSVG(L.plant)}
   </g>
-  <g transform="translate(190 ${batY})" class="batwrap" data-act="petBat">${batSVG(L, { sleepy, bookCol: readingCol || "#f3a6c0", scale: 1.42 })}</g>
+  <g transform="translate(196 ${batY})" class="batwrap" data-act="petBat">${batSVG(L, { sleepy, scale: 0.27 })}</g>
   ${sleepy ? `<g class="zzz" font-family="Caveat,cursive" font-weight="700" fill="${INK}"><text x="228" y="82" font-size="16">z</text><text x="238" y="68" font-size="20">z</text><text x="250" y="52" font-size="24">Z</text></g>` : ""}
   </svg>`;
 }

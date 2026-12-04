@@ -1,12 +1,12 @@
 // Offline support: keeps the app's own files on the phone so Book Nook opens without internet.
-const VERSION = "booknook-v7";
+const VERSION = "booknook-v8";
 const SHELL = [
   "./", "./index.html", "./welcome.html", "./manifest.webmanifest", "./css/app.css",
   "./vendor/supabase.js", "./js/app.js", "./js/config.js", "./js/util.js", "./js/store.js", "./js/state.js", "./js/ui.js",
   "./js/consts.js", "./js/pet.js", "./js/views/bat.js", "./js/theme.js", "./js/lookup.js", "./js/csv.js", "./js/share.js",
   "./js/views/common.js", "./js/views/shelf.js", "./js/views/library.js", "./js/views/book.js", "./js/views/add.js",
   "./js/views/month.js", "./js/views/challenges.js", "./js/views/stats.js", "./js/views/settings.js", "./js/views/auth.js",
-  "./icons/icon-192.png", "./icons/icon-180.png", "./icons/favicon-64.png"
+  "./img/bat/bat-plum.webp", "./icons/icon-192.png", "./icons/icon-180.png", "./icons/favicon-64.png"
 ];
 self.addEventListener("install", e => { e.waitUntil(caches.open(VERSION).then(c => c.addAll(SHELL.map(u => new Request(u, { cache: "reload" })))).then(() => self.skipWaiting())); });
 self.addEventListener("activate", e => {
