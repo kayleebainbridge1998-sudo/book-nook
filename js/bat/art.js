@@ -53,13 +53,14 @@ function eye(id, side, style, uid) {
   const shiny = style === "shiny" ? `<circle cx="9" cy="10" r="5" fill="#fff"/><circle cx="-10" cy="10" r="2.5" fill="#fff"/>` : "";
   return `<g data-p="eye${side}">
    <clipPath id="ec${side}${uid}"><ellipse cx="${cx}" cy="${cy}" rx="${r}" ry="${ry}"/></clipPath>
-   <ellipse cx="${cx}" cy="${cy}" rx="${r}" ry="${ry}" fill="#fff"/>
+   <ellipse data-p="white${side}" cx="${cx}" cy="${cy}" rx="${r}" ry="${ry}" fill="#fff"/>
    <g clip-path="url(#ec${side}${uid})">
     <g data-p="pupil${side}" transform="translate(${cx + 5} ${cy + 4})"><ellipse rx="${pr}" ry="${pr + 2}" fill="${INK}"/>
      <circle cx="-7" cy="-10" r="${wide ? 4.5 : 7}" fill="#fff"/><circle cx="8" cy="9" r="${wide ? 2 : 3.5}" fill="#fff"/>${sparkle}${shiny}</g>
     <g data-p="lid${side}"><rect x="${cx - 40}" y="${cy - 110}" width="80" height="76" data-fur="1"/><path d="M${cx - 40} ${cy - 36}Q${cx} ${cy - 28} ${cx + 40} ${cy - 36}" fill="none" ${O(5)}/></g>
    </g>
-   <ellipse cx="${cx}" cy="${cy}" rx="${r}" ry="${ry}" fill="none" ${O(6)}/></g>`;
+   <ellipse data-p="ring${side}" cx="${cx}" cy="${cy}" rx="${r}" ry="${ry}" fill="none" ${O(6)}/>
+   <path data-p="shut${side}" d="M${cx - r + 4} ${cy + 4}Q${cx} ${cy + 26} ${cx + r - 4} ${cy + 4}" fill="none" ${O(7)} opacity="0"/></g>`;
 }
 const BROWS = {
   soft: [[-2, 0], [2, 0]], up: [[-8, -12], [8, -12]], high: [[-4, -20], [4, -20]],

@@ -44,7 +44,8 @@ so phones pick up the new version (it applies the next time the app is opened).
 
 The bat is a rigged cut-out puppet built from the licensed illustration:
 
-- `img/bat/<colour>/*.webp` – the artwork cut into wings, ears, head and body (face removed), one set per fur colour
+- `img/bat/<colour>/*.webp` – the artwork cut into wings, ears, head and body (face removed), one set per fur colour. Each part is cut along its own drawn outline and carries a hidden piece tucked under the parts in front of it, so no background shows at the joints when it moves; each wing's tucked piece is a separate `wing?Tuck.webp` that fades out on wide swings
+- `tools/bat_cut_parts.py` makes the part masks; `tools/bat_export_parts.py` turns them into the images
 - `art.js` – part positions and pivots, the vector face and its **expressions**
 - `parts.js` – where each part image is drawn. **Generated** by `tools/bat_export_parts.py`; never edit by hand. Run `python3 tools/check_rig.py` after re-exporting to confirm images and positions match.
 - `wardrobe.js` – **clothing** tailored to Pip's anatomy, all in the artwork's own coordinate space. Garments are clipped to Pip's traced torso outline (no sleeves: the wings come out of the armholes); a hood or scarf back sits behind the head; scarf wraps, knots and bow ties sit in front under the chin; hats ride on the head, glasses on the face, bows on the ear, so everything moves with its body part. Add an item there and list it in `ITEMS` in `js/pet.js`.

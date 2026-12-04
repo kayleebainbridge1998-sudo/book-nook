@@ -20,7 +20,14 @@ ff = free.copy(); mask = np.zeros((H+2, W+2), np.uint8)
 cv2.floodFill(ff, mask, (372, 236), 2)
 head = fill_holes(ff == 2)
 head = dilate(head, 5) & (alpha > 0)
-body = poly([(296, 330), (330, 346), (470, 330), (497, 346), (503, 398), (536, 402), (540, 452), (500, 458), (470, 472), (430, 506), (372, 508), (326, 484), (300, 442), (292, 384)]) & ~head
+body_area = poly([(296, 330), (330, 346), (470, 330), (497, 346), (503, 398), (536, 402), (540, 452), (500, 458), (470, 472), (430, 506), (372, 508), (326, 484), (300, 442), (292, 384)]) & ~head
+# body: like the head, flood-fill the fur inside the body's own outline (the area above is only a
+# limit) so the wing membrane that passes behind the body stays with the wing
+free = ((lum > 42) & (alpha > 200) & body_area).astype(np.uint8)
+ff = free.copy(); mask = np.zeros((H+2, W+2), np.uint8)
+for seed in [(330, 400), (400, 450), (330, 455), (500, 433)]:   # belly side, tummy, left thigh, right foot
+    if ff[seed[1], seed[0]] == 1: cv2.floodFill(ff, mask, seed, 2)
+body = dilate(fill_holes(ff == 2), 4) & body_area
 earL = poly([(126, 50), (178, 40), (240, 92), (275, 150), (268, 205), (252, 250), (214, 258), (168, 232), (138, 182), (124, 112)]) & ~head
 earR = poly([(382, 4), (470, 0), (522, 36), (526, 120), (516, 205), (482, 210), (440, 160), (400, 110), (382, 60)]) & ~head
 wingL = poly([(0, 296), (96, 250), (138, 240), (176, 246), (218, 266), (256, 286), (304, 302), (330, 340), (326, 392), (304, 430), (272, 450), (218, 468), (0, 476)]) & ~head & ~body & ~earL

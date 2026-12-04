@@ -60,8 +60,8 @@ export class Character {
     const W = dressLayers(L, this.uid);
     // back → front: wings (+sleeves), body (+garment, +hood/scarf back), head (+ears, face, glasses, hat), neck front
     this.el.innerHTML = `<g data-p="root"><defs>${wardrobeDefs(this.uid)}</defs><g data-p="rig">
-      <g data-p="wingL">${partImg(fur, "wingL")}<g data-p="wearWingL">${W.wingL}</g></g>
-      <g data-p="wingR">${partImg(fur, "wingR")}<g data-p="wearWingR">${W.wingR}</g></g>
+      <g data-p="wingL"><g data-p="tuckL">${partImg(fur, "wingLTuck")}</g>${partImg(fur, "wingL")}<g data-p="wearWingL">${W.wingL}</g></g>
+      <g data-p="wingR"><g data-p="tuckR">${partImg(fur, "wingRTuck")}</g>${partImg(fur, "wingR")}<g data-p="wearWingR">${W.wingR}</g></g>
       <g data-p="body">${partImg(fur, "body")}<g data-p="wearBody">${W.body}</g><g data-p="wearBodyTop">${W.bodyTop}</g><g data-p="held"></g></g>
       <g data-p="head">
         <g data-p="earL">${partImg(fur, "earL")}</g>
@@ -85,7 +85,7 @@ export class Character {
     this.drawn = name;
     const col = FACE_FUR[this.look.fur] || FACE_FUR.plum;
     this.$.face.innerHTML = faceSVG(name, this.uid).replaceAll('data-fur="1"', `fill="${col}"`);
-    ["pupilL", "pupilR", "lidL", "lidR", "mouth", "blush"].forEach(k => { this.$[k] = this.$.face.querySelector(`[data-p="${k}"]`); });
+    ["pupilL", "pupilR", "lidL", "lidR", "ringL", "ringR", "shutL", "shutR", "whiteL", "whiteR", "mouth", "blush"].forEach(k => { this.$[k] = this.$.face.querySelector(`[data-p="${k}"]`); });
     this.$.pupilBase = ["L", "R"].map(s => { const n = this.$["pupil" + s]; if (!n) return null; const m = /translate\(([-\d.]+) ([-\d.]+)\)/.exec(n.getAttribute("transform")); return [+m[1], +m[2]]; });
   }
 
@@ -215,6 +215,10 @@ export class Character {
     const [wlx, wly] = PIVOT.wingL, [wrx, wry] = PIVOT.wingR;
     $.wingL.setAttribute("transform", `translate(${18 * fold} ${10 * fold}) rotate(${p.wingL - 62 * fold} ${wlx} ${wly}) translate(${wlx} ${wly}) scale(${1 - .62 * fold} ${1 - .28 * fold}) translate(${-wlx} ${-wly})`);
     $.wingR.setAttribute("transform", `translate(${-18 * fold} ${10 * fold}) rotate(${p.wingR + 70 * fold} ${wrx} ${wry}) translate(${wrx} ${wry}) scale(${1 - .62 * fold} ${1 - .28 * fold}) translate(${-wrx} ${-wry})`);
+    // the piece of wing tucked under the body closes the joint on small flaps; on wide swings it
+    // would poke out past the body, so it fades away (the wing is then clearly apart anyway)
+    const tuck = a => Math.max(0, Math.min(1, (30 - Math.abs(a)) / 12)).toFixed(2);
+    $.tuckL.setAttribute("opacity", tuck(p.wingL)); $.tuckR.setAttribute("opacity", tuck(p.wingR));
     const [nx, ny] = PIVOT.neck;
     $.head.setAttribute("transform", `translate(0 ${p.headY}) rotate(${p.head} ${nx} ${ny})`);
     $.earL.setAttribute("transform", `rotate(${p.earL} ${PIVOT.earL[0]} ${PIVOT.earL[1]})`);
@@ -223,6 +227,10 @@ export class Character {
       const pb = $.pupilBase && $.pupilBase[i], pu = $["pupil" + s], lid = $["lid" + s];
       if (pu && pb) pu.setAttribute("transform", `translate(${pb[0] + Math.max(-1, Math.min(1, p.lookX)) * 7} ${pb[1] + Math.max(-1, Math.min(1, p.lookY)) * 6})`);
       if (lid) lid.setAttribute("transform", `translate(0 ${Math.max(0, Math.min(1, p.lid)) * 72})`);
+      // as the lid closes the eye becomes a soft closed-eye curve (not an empty ring)
+      const shut = Math.max(0, Math.min(1, (p.lid - .7) / .25)).toFixed(2);
+      ["ring", "white"].forEach(n => $[n + s] && $[n + s].setAttribute("opacity", (1 - shut).toFixed(2)));
+      if ($["shut" + s]) $["shut" + s].setAttribute("opacity", shut);
     });
     if ($.page) $.page.setAttribute("transform", `scale(${1 - 2 * Math.max(0, Math.min(1, p.page))} 1)`);
   }
