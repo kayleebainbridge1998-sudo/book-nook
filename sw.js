@@ -1,12 +1,12 @@
 // Offline support: keeps the app's own files on the phone so Book Nook opens without internet.
-const VERSION = "booknook-v9";
+const VERSION = "booknook-v10";
 const SHELL = [
   "./", "./index.html", "./welcome.html", "./manifest.webmanifest", "./css/app.css",
   "./vendor/supabase.js", "./js/app.js", "./js/config.js", "./js/util.js", "./js/store.js", "./js/state.js", "./js/ui.js",
   "./js/consts.js", "./js/pet.js", "./js/views/bat.js", "./js/theme.js", "./js/lookup.js", "./js/csv.js", "./js/share.js",
   "./js/views/common.js", "./js/views/shelf.js", "./js/views/library.js", "./js/views/book.js", "./js/views/add.js",
   "./js/views/month.js", "./js/views/challenges.js", "./js/views/stats.js", "./js/views/settings.js", "./js/views/auth.js",
-  "./js/bat/art.js", "./js/bat/character.js", "./js/bat/clips.js", "./js/bat/brain.js", "./js/bat/companion.js",
+  "./js/bat/art.js", "./js/bat/wardrobe.js", "./js/bat/character.js", "./js/bat/clips.js", "./js/bat/brain.js", "./js/bat/companion.js",
   "./img/bat/plum/wingL.webp", "./img/bat/plum/wingR.webp", "./img/bat/plum/body.webp", "./img/bat/plum/earL.webp", "./img/bat/plum/earR.webp", "./img/bat/plum/head.webp", "./icons/icon-192.png", "./icons/icon-180.png", "./icons/favicon-64.png"
 ];
 self.addEventListener("install", e => { e.waitUntil(caches.open(VERSION).then(c => c.addAll(SHELL.map(u => new Request(u, { cache: "reload" })))).then(() => self.skipWaiting())); });

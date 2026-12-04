@@ -45,7 +45,8 @@ so phones pick up the new version (it applies the next time the app is opened).
 The bat is a rigged cut-out puppet built from the licensed illustration:
 
 - `img/bat/<colour>/*.webp` – the artwork cut into wings, ears, head and body (face removed), one set per fur colour
-- `art.js` – part positions and pivots, the vector face and its **expressions**, and **wardrobe** items (each rides on a body part)
+- `art.js` – part positions and pivots, the vector face and its **expressions**
+- `wardrobe.js` – **clothing** fitted to Pip's anatomy (torso outline, arms, crown, eyes, ear) and split into attachment layers: sleeves on the wings, garments clipped to the torso, hood/scarf back behind the head, scarf front and bow tie under the chin, hats on the head, glasses on the face, bows on the ear. Add an item there and list it in `ITEMS` in `js/pet.js`.
 - `character.js` – the animation engine: springs, breathing, flapping, blinking, looking around, ear twitches, poses (fly / sit / read / nap), props and effects
 - `clips.js` – keyframed **actions** (wave, dance, celebrate, stretch, twirl…); add a clip here to give the bat a new move
 - `brain.js` – personality: what it does in the room, what it says, and how it **reacts to app events** (`batEvent("bookFinished", { book })`)

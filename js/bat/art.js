@@ -95,51 +95,7 @@ export function faceSVG(exprName, uid) {
   ${brows(e.brows)}${eye("L", "L", e.eyes, uid)}${eye("R", "R", e.eyes, uid)}${NOSE}<g data-p="mouth">${MOUTHS[e.mouth] || MOUTHS.grin}</g>`;
 }
 
-/* ---------------- wardrobe ---------------- */
-// Each item names the bone it rides on, so it moves with that part.
-const head = inner => `<g transform="rotate(-10 375 150)">${inner}</g>`;
-const heart = (x, y) => `<path d="M${x} ${y + 34}l-36-34a20 20 0 0 1 36-26a20 20 0 0 1 36 26z" fill="#f08aa877" stroke="#d14d78" stroke-width="7" stroke-linejoin="round"/>`;
-const starP = (x, y) => `<path d="M${x} ${y - 46}l13 28 31 4-23 21 6 31-27-15-27 15 6-31-23-21 31-4z" fill="#f2c94c77" stroke="#c9a24a" stroke-width="6" stroke-linejoin="round"/>`;
-const [lx, ly] = EYES.L, [rx, ry] = EYES.R;
-export const WEAR = {
-  hat: {
-    beanie: head(`<path d="M298 160Q300 70 375 68Q450 70 452 160z" fill="#f08aa8" ${O(7)}/><path d="M330 96q45-20 90 0" stroke="#d96d8d" stroke-width="7" fill="none"/><rect x="290" y="146" width="170" height="30" rx="15" fill="#d96d8d" ${O(7)}/><circle cx="375" cy="62" r="18" fill="#fdf0e2" ${O(7)}/>`),
-    beret: head(`<ellipse cx="388" cy="132" rx="92" ry="30" fill="#e0565b" ${O(7)} transform="rotate(-10 388 132)"/><path d="M395 104v-18" ${O(7)}/>`),
-    witch: head(`<ellipse cx="375" cy="152" rx="128" ry="24" fill="#3b2c6e" ${O(7)}/><path d="M318 150Q340 70 372 20Q380 6 392 18l-12 14 18 4Q405 90 432 150z" fill="#3b2c6e" ${O(7)}/><path d="M326 130h100" stroke="#c9a24a" stroke-width="14"/><rect x="363" y="122" width="22" height="16" rx="3" fill="#f2c94c" ${O(7)}/>`),
-    santa: head(`<path d="M300 158Q306 70 380 62Q450 60 488 120L470 132Q440 100 440 158z" fill="#e0565b" ${O(7)}/><rect x="292" y="146" width="164" height="30" rx="15" fill="#fff" ${O(7)}/><circle cx="482" cy="132" r="18" fill="#fff" ${O(7)}/>`),
-    crown: head(`<path d="M318 160l-6-62 34 28 29-46 29 46 34-28-6 62z" fill="#f2c94c" ${O(7)}/><circle cx="375" cy="130" r="9" fill="#f08aa8" ${O(7)}/><circle cx="335" cy="140" r="6" fill="#8cc3d9" ${O(4)}/><circle cx="415" cy="140" r="6" fill="#8cc3d9" ${O(4)}/>`),
-    grad: head(`<path d="M322 160v-26h106v26q-53 14-106 0z" fill="#3b2c6e" ${O(7)}/><path d="M375 88l112 34-112 34-112-34z" fill="#3b2c6e" ${O(7)}/><path d="M470 128v52" stroke="#f2c94c" stroke-width="6"/><circle cx="470" cy="186" r="10" fill="#f2c94c" ${O(7)}/><circle cx="375" cy="122" r="7" fill="#f2c94c"/>`),
-    flowers: head(`${[[300, 150, "#f3a6c0"], [335, 128, "#fdf0e2"], [375, 120, "#f2c94c"], [415, 128, "#c9bdf0"], [450, 150, "#f3a6c0"]].map(([x, y, c]) => `<g transform="translate(${x} ${y})">${[0, 72, 144, 216, 288].map(a => `<ellipse cx="0" cy="-12" rx="9" ry="13" fill="${c}" ${O(4)} transform="rotate(${a})"/>`).join("")}<circle r="7" fill="#f2b84a" ${O(4)}/></g>`).join("")}<path d="M296 160q80-30 160 0" stroke="#5fa877" stroke-width="7" fill="none"/>`),
-  },
-  bow: {   // rides on the right ear
-    pinkbow: `<g transform="translate(470 150) rotate(20)"><path d="M0 0l-40-24q-8 24 0 48zM0 0l40-24q8 24 0 48z" fill="#f08aa8" ${O(6)}/><circle r="11" fill="#d96d8d" ${O(6)}/></g>`,
-    blackbow: `<g transform="translate(470 150) rotate(20)"><path d="M0 0l-40-24q-8 24 0 48zM0 0l40-24q8 24 0 48z" fill="#2a2140" ${O(6)}/><circle r="11" fill="#c9a24a" ${O(6)}/></g>`,
-    starclip: `<g transform="translate(468 150) rotate(15)"><path d="M0 -26l8 16 18 3-13 12 3 18-16-9-16 9 3-18-13-12 18-3z" fill="#f2c94c" ${O(6)}/></g>`,
-  },
-  glasses: {
-    round: `<g fill="#ffffff26" ${O(7)}><circle cx="${lx}" cy="${ly}" r="44"/><circle cx="${rx}" cy="${ry}" r="44"/></g><path d="M352 232q24-14 46-20" ${O(7)} fill="none"/><path d="M266 246l-28 4M484 205l26-10" ${O(7)}/>`,
-    heartg: `${heart(lx, ly)}${heart(rx, ry)}<path d="M346 238q28-16 58-24" stroke="#d14d78" stroke-width="7" fill="none"/>`,
-    starg: `${starP(lx, ly)}${starP(rx, ry)}<path d="M350 234q26-14 50-20" stroke="#c9a24a" stroke-width="6" fill="none"/>`,
-  },
-  sweater: {
-    lav: ["#c9bdf0", ""],
-    stripe: ["#fdf0e2", `<path d="M322 398q80 14 162-4M326 434q76 12 152-4" stroke="#f08aa8" stroke-width="14" fill="none"/>`],
-    cable: ["#f6efe2", `<path d="M362 370q14 16 0 32t0 32 0 30M440 368q-14 16 0 32t0 32 0 30" stroke="#ddd0b8" stroke-width="9" fill="none"/>`],
-    xmas: ["#3f8a6a", `<path d="M324 392q80 14 160-4" stroke="#fff" stroke-width="9" stroke-dasharray="12 12" fill="none"/><path d="M400 404l26 40h-52z" fill="#9fd9b9" ${O(5)}/><circle cx="400" cy="400" r="7" fill="#f2c94c"/><path d="M330 446q70 12 140-4" stroke="#e0565b" stroke-width="11" fill="none"/>`],
-    hoodie: ["#9fc9e0", `<path d="M352 352q48 30 96 0" fill="none" stroke="#7fb0cc" stroke-width="10"/><path d="M380 372v40M420 370v40" stroke="#fdf0e2" stroke-width="6"/><rect x="356" y="420" width="88" height="30" rx="12" fill="#8bbad4" ${O(5)}/>`],
-  },
-  scarf: {
-    red: "scarf:#e0565b:#b9404a", mint: "scarf:#7cc7a5:#5aa585",
-    bowtie: `<g transform="translate(398 362)"><path d="M0 0l-36-20v40zM0 0l36-20v40z" fill="#d14d78" ${O(6)}/><rect x="-10" y="-11" width="20" height="22" rx="5" fill="#f08aa8" ${O(6)}/></g>`,
-  },
-};
-export function wearSVG(slot, id) {
-  const w = WEAR[slot] && WEAR[slot][id]; if (!w) return "";
-  if (slot === "sweater") return `<path d="M318 352C310 400 318 450 345 466C380 482 440 480 466 463C490 446 494 396 483 350Q400 370 318 352Z" fill="${w[0]}" ${O(7)}/>${w[1]}`;
-  if (typeof w === "string" && w.startsWith("scarf:")) { const [, c, d] = w.split(":");
-    return `<path d="M310 352Q400 378 490 344L494 374Q400 410 308 382Z" fill="${c}" ${O(7)}/><path d="M440 380l22 84 34-10-20-80z" fill="${c}" ${O(7)}/><path d="M448 452l40-12" stroke="${d}" stroke-width="6"/><path d="M340 372q60 16 120 0" stroke="${d}" stroke-width="5" fill="none"/>`; }
-  return w;
-}
+/* Wardrobe items live in wardrobe.js (fitted to the body, layered by attachment point). */
 
 /* ---------------- props & effects ---------------- */
 export const BOOK = (col = "#f3a6c0") => `<g data-p="book" transform="translate(398 418)">

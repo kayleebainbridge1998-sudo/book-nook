@@ -8,7 +8,8 @@
 //
 // Animation = smooth "springs" chasing target values (pose + procedural idle + clips),
 // so every change eases in and out instead of snapping.
-import { SIZE, PIVOT, FEET, FACE_FUR, partImg, faceSVG, wearSVG, BOOK, FX, EXPRESSIONS } from "./art.js";
+import { SIZE, PIVOT, FEET, FACE_FUR, partImg, faceSVG, BOOK, FX, EXPRESSIONS } from "./art.js";
+import { dressLayers, wardrobeDefs } from "./wardrobe.js";
 import { CLIPS } from "./clips.js";
 
 const NS = "http://www.w3.org/2000/svg";
@@ -56,17 +57,21 @@ export class Character {
   /* ---------- building ---------- */
   build() {
     const L = this.look, fur = FACE_FUR[L.fur] ? L.fur : "plum";
-    this.el.innerHTML = `<g data-p="root"><g data-p="rig">
-      <g data-p="wingL">${partImg(fur, "wingL")}</g>
-      <g data-p="wingR">${partImg(fur, "wingR")}</g>
-      <g data-p="body">${partImg(fur, "body")}<g data-p="bodyWear">${wearSVG("sweater", L.sweater)}${wearSVG("scarf", L.scarf)}</g><g data-p="held"></g></g>
+    const W = dressLayers(L, this.uid);
+    // back → front: wings (+sleeves), body (+garment, +hood/scarf back), head (+ears, face, glasses, hat), neck front
+    this.el.innerHTML = `<g data-p="root"><defs>${wardrobeDefs(this.uid)}</defs><g data-p="rig">
+      <g data-p="wingL">${partImg(fur, "wingL")}<g data-p="wearWingL">${W.wingL}</g></g>
+      <g data-p="wingR">${partImg(fur, "wingR")}<g data-p="wearWingR">${W.wingR}</g></g>
+      <g data-p="body">${partImg(fur, "body")}<g data-p="wearBody">${W.body}</g><g data-p="wearBodyTop">${W.bodyTop}</g><g data-p="held"></g></g>
       <g data-p="head">
         <g data-p="earL">${partImg(fur, "earL")}</g>
-        <g data-p="earR">${partImg(fur, "earR")}<g data-p="earWear">${wearSVG("bow", L.bow)}</g></g>
+        <g data-p="earR">${partImg(fur, "earR")}<g data-p="wearEarR">${W.earR}</g></g>
         ${partImg(fur, "head")}
         <g data-p="face"></g>
-        <g data-p="headWear">${wearSVG("glasses", L.glasses)}${wearSVG("hat", L.hat)}</g>
-      </g></g>
+        <g data-p="wearFace">${W.face}</g>
+        <g data-p="wearHead">${W.head}</g>
+      </g>
+      <g data-p="wearNeck">${W.neckFront}</g></g>
       <g data-p="fx"></g></g>`;
     this.$ = {};
     this.el.querySelectorAll("[data-p]").forEach(n => { this.$[n.dataset.p] = n; });
