@@ -6,6 +6,7 @@ import { on, sheet, closeSheet, toast, acts } from "../ui.js";
 import { CATS } from "../consts.js";
 import { parseCSV, rowsToBooks, TEMPLATE } from "../csv.js";
 import { applyTheme } from "../theme.js";
+import { APP_VERSION } from "../config.js";
 
 export function syncLabel() {
   const n = pendingCount();
@@ -34,6 +35,8 @@ on("settings", () => {
   <div class="toggle"><span style="min-width:0;overflow-wrap:anywhere">${esc(S.user?.email || "")}</span><span class="syncdot ${sc}" style="text-align:right">${esc(sl)}</span></div>
   <div class="btnrow"><button class="btn soft" style="flex:1" data-act="syncNow">Sync now</button><button class="btn soft" style="flex:1" data-act="signOut">Sign out</button></div>
   <a class="btn soft wide" style="display:block;text-align:center;margin-top:8px;text-decoration:none" href="welcome.html" target="_blank" rel="noopener">How to add Book Nook to your Home Screen</a>
+  <button class="btn soft wide" style="margin-top:8px" data-act="hardRefresh">🔄 Refresh the app (get the newest version)</button>
+  <p class="sub" style="margin-top:6px;text-align:center">Version ${APP_VERSION}</p>
   <button class="btn wide" style="margin-top:14px" data-act="saveSettings">Done</button>`);
 });
 on("saveSettings", () => { const n = document.getElementById("s-name").value.trim(); if (n !== (prof().name || "")) setProf({ name: n }); closeSheet(); });
@@ -107,3 +110,11 @@ function pickFile(accept, cb) {
   i.onchange = () => { const f = i.files[0]; if (!f) return; const r = new FileReader(); r.onload = () => cb(String(r.result)); r.readAsText(f); };
   i.click();
 }
+
+on("hardRefresh", async () => {
+  toast("Getting the newest version…");
+  try { await sync(); } catch { }
+  try { const ks = await caches.keys(); await Promise.all(ks.filter(k => k !== "booknook-fonts").map(k => caches.delete(k))); } catch { }
+  try { const r = await navigator.serviceWorker?.getRegistration(); await r?.update(); } catch { }
+  location.reload();
+});

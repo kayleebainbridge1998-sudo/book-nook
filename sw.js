@@ -1,5 +1,5 @@
 // Offline support: keeps the app's own files on the phone so Book Nook opens without internet.
-const VERSION = "booknook-v6";
+const VERSION = "booknook-v7";
 const SHELL = [
   "./", "./index.html", "./welcome.html", "./manifest.webmanifest", "./css/app.css",
   "./vendor/supabase.js", "./js/app.js", "./js/config.js", "./js/util.js", "./js/store.js", "./js/state.js", "./js/ui.js",
@@ -8,19 +8,27 @@ const SHELL = [
   "./js/views/month.js", "./js/views/challenges.js", "./js/views/stats.js", "./js/views/settings.js", "./js/views/auth.js",
   "./icons/icon-192.png", "./icons/icon-180.png", "./icons/favicon-64.png"
 ];
-self.addEventListener("install", e => { e.waitUntil(caches.open(VERSION).then(c => c.addAll(SHELL)).then(() => self.skipWaiting())); });
+self.addEventListener("install", e => { e.waitUntil(caches.open(VERSION).then(c => c.addAll(SHELL.map(u => new Request(u, { cache: "reload" })))).then(() => self.skipWaiting())); });
 self.addEventListener("activate", e => {
   e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== VERSION && k !== "booknook-fonts").map(k => caches.delete(k)))).then(() => self.clients.claim()));
 });
 self.addEventListener("fetch", e => {
   const req = e.request; if (req.method !== "GET") return;
   const url = new URL(req.url);
-  // App files: serve from cache straight away, refresh in the background.
+  // App files: always try the internet first so updates show straight away;
+  // fall back to the saved copy when offline or if the network is very slow.
   if (url.origin === location.origin) {
     e.respondWith(caches.open(VERSION).then(async c => {
-      const hit = await c.match(req, { ignoreSearch: true });
-      const net = fetch(req).then(r => { if (r.ok) c.put(req, r.clone()); return r; }).catch(() => hit);
-      return hit || net;
+      const net = fetch(req, { cache: "no-cache" }).then(r => { if (r.ok) c.put(req, r.clone()); return r; });
+      const slow = new Promise(res => setTimeout(res, 4000));
+      try {
+        const r = await Promise.race([net, slow.then(() => null)]);
+        if (r) return r;
+        const hit = await c.match(req, { ignoreSearch: true });
+        return hit || await net;
+      } catch {
+        return (await c.match(req, { ignoreSearch: true })) || Response.error();
+      }
     }));
     return;
   }

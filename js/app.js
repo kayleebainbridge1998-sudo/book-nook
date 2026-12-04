@@ -128,6 +128,14 @@ const checkGoalsSoon = debounce(() => { try { checkGoals(); checkPet(); } catch 
   });
   const { data } = await sb.auth.getSession();
   if (data.session?.user) startApp(data.session.user); else renderAuth();
-  if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("sw.js").catch(() => { });
+  if ("serviceWorker" in navigator && location.protocol === "https:") {
+    // When a new version of the app takes over, reload once so it shows straight away.
+    const hadController = !!navigator.serviceWorker.controller; let reloaded = false;
+    navigator.serviceWorker.addEventListener("controllerchange", () => { if (hadController && !reloaded) { reloaded = true; location.reload(); } });
+    navigator.serviceWorker.register("sw.js", { updateViaCache: "none" }).then(r => {
+      r.update().catch(() => { });
+      document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") r.update().catch(() => { }); });
+    }).catch(() => { });
+  }
 })();
 void rerender;
