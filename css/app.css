@@ -359,7 +359,7 @@ canvas#fx{position:absolute;inset:0;pointer-events:none;z-index:30;width:100%;he
 .roomwrap.small{border-radius:14px;margin-top:8px;max-width:420px;margin-inline:auto}
 .room{display:block;width:100%;height:auto}
 .batwrap{cursor:pointer}
-.bubble{position:absolute;left:50%;top:10px;transform:translateX(-50%);max-width:min(78%,320px);background:var(--card);color:var(--ink);border-radius:14px;padding:7px 12px;font-size:.85rem;font-weight:700;text-align:center;box-shadow:0 4px 12px #0002;pointer-events:none}
+.bubble{position:absolute;left:50%;top:10px;transform:translate(-50%,-100%);z-index:3;transition:left .5s ease,top .5s ease;max-width:min(78%,320px);background:var(--card);color:var(--ink);border-radius:14px;padding:7px 12px;font-size:.85rem;font-weight:700;text-align:center;box-shadow:0 4px 12px #0002;pointer-events:none}
 .bubble::after{content:"";position:absolute;left:50%;bottom:-6px;width:12px;height:12px;background:var(--card);transform:translateX(-50%) rotate(45deg)}
 .petinfo{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 14px;margin-top:10px}
 .petname{font-family:var(--hand);font-size:2rem;color:var(--plum);line-height:1}
@@ -407,3 +407,12 @@ canvas#fx{position:absolute;inset:0;pointer-events:none;z-index:30;width:100%;he
 @keyframes hover{50%{transform:translateY(-14px)}}
 @keyframes hophover{30%{transform:translateY(-60px) rotate(-6deg)}60%{transform:translateY(0) rotate(4deg)}}
 @keyframes lidblink{0%,93%,100%{opacity:0}95%,97%{opacity:1}}
+
+/* living bat */
+.bat-char{pointer-events:auto}
+.minibat{width:46px;height:40px;border:none;background:var(--lav-soft);border-radius:14px;padding:0;flex:none;overflow:hidden}
+.minibat svg{width:100%;height:100%;display:block;overflow:visible}
+.batpop{position:absolute;left:50%;bottom:calc(150px + env(safe-area-inset-bottom,0px));transform:translate(-50%,30px) scale(.9);opacity:0;pointer-events:none;z-index:46;display:flex;align-items:center;gap:8px;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:6px 14px 6px 6px;box-shadow:0 10px 30px #2e215444;width:min(92%,400px);transition:transform .35s cubic-bezier(.3,1.5,.6,1),opacity .25s}
+.batpop.on{opacity:1;transform:translate(-50%,0) scale(1);pointer-events:auto}
+.batpop svg{width:96px;height:68px;flex:none;overflow:visible}
+.batpop p{margin:0;font-weight:800;font-size:.9rem}

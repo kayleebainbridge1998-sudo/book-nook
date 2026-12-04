@@ -3,7 +3,9 @@ import { esc, isoDay, plural } from "../util.js";
 import { allBooks } from "../store.js";
 import { prof, setProf, rerender } from "../state.js";
 import { on, sheet, closeSheet, toast, bats, isSheetOpen } from "../ui.js";
-import { petStats, mood, roomSVG, ITEMS, SLOTS, look, owns, activityDays, LEVELS, levelFor, FUR } from "../pet.js";
+import { petStats, mood, roomSVG, ITEMS, SLOTS, look, owns, activityDays, LEVELS, levelFor, FUR, WARDROBE, ITEM_SPOT, spotsFor } from "../pet.js";
+import { batEvent } from "../bat/brain.js";
+import { tapBat, previewBat, homeVisible } from "../bat/companion.js";
 import { challengesView } from "./challenges.js";
 
 const pet = () => prof().pet || {};
@@ -60,14 +62,14 @@ export function petHome() {
   const pct = s.to ? Math.round((s.wisdom - s.from) / (s.to - s.from) * 100) : 100;
   if (!p.name && prof().toured) setTimeout(meetSheet, 300);
   return `<div class="petcard">
-   <div class="roomwrap" id="roomwrap">${roomSVG(L, { sleepy: m.key === "nap", bookCols: finished.map(b => b.color || "#a99bd6").slice(-33), readingCol: reading?.color })}
-    <div class="bubble" id="bubble" role="status">${esc(say())}</div></div>
+   <div class="roomwrap" id="roomwrap">${roomSVG(L, { bookCols: finished.map(b => b.color || "#a99bd6").slice(-33), level: s.level, trophies: Object.keys(prof().celebrated || {}).length })}
+    <div class="bubble" id="bubble" role="status" hidden></div></div>
    <div class="petinfo">
     <div class="row-between"><b class="petname">${esc(petName())}</b><button class="chip" data-act="renamePet" aria-label="Rename your bat">✏️ Rename</button></div>
     <div class="ch" style="margin-top:2px"><span>Level ${s.level} · ${esc(s.title)}</span><small>${s.to ? `${(s.to - s.wisdom).toLocaleString()} wisdom to level ${s.level + 1}` : "Top level!"}</small></div>
     <div class="bar" role="progressbar" aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100" aria-label="Wisdom"><b style="width:${pct}%"></b></div>
     <p class="sub" style="margin:6px 0 0">${"💜".repeat(m.hearts)} ${esc(m.text)}</p>
-    <div class="btnrow"><button class="btn" style="flex:1" data-act="shop">🛍️ Shop</button><span class="beams" aria-label="${s.beams} moonbeams">${s.beams.toLocaleString()} 🌙</span></div>
+    <div class="btnrow"><button class="btn" style="flex:1" data-act="wardrobe">👗 Wardrobe</button><button class="btn soft" style="flex:1" data-act="libShop">🏠 Library</button><span class="beams" aria-label="${s.beams} moonbeams">${s.beams.toLocaleString()} 🌙</span></div>
     ${ready ? `<button class="alert" data-act="goto" data-to="challenges" style="margin-top:10px"><span style="font-size:1.3rem">🎁</span><span><b>${plural(ready, "reward")} ready to claim</b>Open Challenges to collect ${ready === 1 ? "it" : "them"} for ${esc(petName())}.</span></button>` : ""}
    </div></div>`;
 }
@@ -89,17 +91,13 @@ export function challengesTab() {
 }
 
 /* ---------- actions ---------- */
-on("petBat", () => {
-  const w = document.querySelector(".batwrap"), b = document.getElementById("bubble");
-  if (w) { w.classList.remove("hop"); void w.getBoundingClientRect(); w.classList.add("hop"); }
-  if (b) { b.textContent = say(); b.classList.remove("pop"); void b.offsetWidth; b.classList.add("pop"); }
-});
+on("petBat", () => tapBat());
 on("pickPron", el => document.querySelectorAll("#petPron button").forEach(x => x.classList.toggle("on", x === el)));
-on("shopColours", () => { shopSlot = "fur"; tryLook = look(pet()); sel = null; drawShop(true); });
+on("shopColours", () => { shopTab = "wardrobe"; shopSlot = "fur"; tryLook = look(pet()); sel = null; drawShop(true); });
 on("claim", el => {
   const c = { ...(pet().claimed || {}) }; if (el.dataset.k in c) return;
   c[el.dataset.k] = +el.dataset.r; setPet({ claimed: c });
-  toast(`🦇 ${petName()} is thrilled! +${el.dataset.r} 🌙`); bats();
+  toast(`🦇 ${petName()} is thrilled! +${el.dataset.r} 🌙`); batEvent("questClaimed");
 });
 export function meetSheet() {
   if (pet().name || isSheetOpen()) return;
@@ -113,8 +111,8 @@ export function meetSheet() {
 on("renamePet", () => sheet(`<div class="big-q">Your bat</div><div class="field"><label for="petN">Name</label><input id="petN" value="${esc(petName())}" maxlength="20" data-autofocus></div>${pronChips(pet().pronoun || "they")}<button class="btn soft wide" style="margin-top:12px" data-act="shopColours">🎨 Change ${esc(petName())}'s colour</button><button class="btn wide" style="margin-top:14px" data-act="savePetName">Save</button>`));
 on("savePetName", () => {
   const n = document.getElementById("petN").value.trim() || "Pip";
-  const pv = document.querySelector("#petPron .on")?.dataset.v || "they";
-  setPet({ name: n, pronoun: pv, seenLevel: Math.max(pet().seenLevel || 0, petStats().level) }); closeSheet(); toast(`${n} waves hello! 🦇`);
+  const pv = document.querySelector("#petPron .on")?.dataset.v || "they", renamed = pet().name && pet().name !== n;
+  setPet({ name: n, pronoun: pv, seenLevel: Math.max(pet().seenLevel || 0, petStats().level) }); closeSheet(); toast(`${n} waves hello! 🦇`); setTimeout(() => batEvent(renamed ? "renamed" : "tap"), 300);
 });
 
 /** Called after any change: celebrate a new level once. */
@@ -126,49 +124,64 @@ export function checkPet() {
     if (!p.seenLevel) return;
     setTimeout(() => {
       bats();
-      if (isSheetOpen()) return toast(`🎓 ${petName()} reached level ${s.level}: ${s.title}!`, 4000);
-      sheet(`<div class="ok"><div class="em">🎓</div><div class="big-q">${esc(petName())} reached level ${s.level}!</div><p class="sub">${esc(petName())} is now a <b>${esc(s.title)}</b>. All those pages are paying off. Thank you for reading together!</p>${s.level === 5 ? `<p class="sub">🎓 The graduation cap is now free in the shop.</p>` : ""}</div><button class="btn wide" data-act="closeSheet">Yay!</button>`);
+      if (!homeVisible() || s.level === 5) toast(`🎓 ${petName()} reached level ${s.level}: ${s.title}!${s.level === 5 ? " The graduation cap is now free in the shop." : ""}`, 4500);
+      batEvent("levelUp");
     }, 700);
   }
 }
 
-/* ---------- shop ---------- */
-let shopSlot = "fur", sel = null, tryLook = null;
-const W = { hat: 1, glasses: 1, sweater: 1, scarf: 1, blanket: 1, lamp: 1, plant: 1, books: 1 }; // can be taken off
+/* ---------- shop & inventory: Wardrobe (the bat) and Library (the room) are separate ---------- */
+let shopTab = "wardrobe", shopSlot = "fur", sel = null, tryLook = null, ownedOnly = false, prevBat = null;
+const W = { hat: 1, bow: 1, glasses: 1, sweater: 1, scarf: 1, blanket: 1, lamp: 1, plant: 1, books: 1 }; // can be taken off
+const tabSlots = tab => SLOTS.filter(([k]) => (tab === "wardrobe") === WARDROBE.includes(k));
 on("shop", () => { tryLook = look(pet()); sel = null; drawShop(true); });
+on("wardrobe", () => { shopTab = "wardrobe"; shopSlot = "fur"; tryLook = look(pet()); sel = null; drawShop(true); });
 function drawShop(first) {
   const p = pet(), s = petStats(), L = look(p);
-  const items = ITEMS.filter(i => i.slot === shopSlot);
+  let items = ITEMS.filter(i => i.slot === shopSlot);
+  if (ownedOnly) items = items.filter(i => owns(p, i));
   const finished = allBooks().filter(b => b.status === "done").map(b => b.color || "#a99bd6").slice(-33);
-  const preview = `<div class="roomwrap small">${roomSVG(tryLook, { bookCols: finished })}</div>`;
+  const preview = `<div class="roomwrap small">${roomSVG(tryLook, { bookCols: finished, level: s.level, trophies: Object.keys(prof().celebrated || {}).length })}</div>`;
   const it = sel && ITEMS.find(i => i.id === sel);
   let action = `<p class="sub" style="text-align:center;margin:10px 0 0">Tap something to try it on.</p>`;
   if (it) {
     const have = owns(p, it), wearing = L[it.slot] === it.id;
     action = wearing ? (W[it.slot] ? `<button class="btn soft wide" data-act="takeOff" data-slot="${it.slot}">Take off ${esc(it.name)}</button>` : `<p class="sub" style="text-align:center;margin:10px 0 0">${esc(petName())} is using this one.</p>`)
-      : have ? `<button class="btn wide" data-act="wear" data-id="${it.id}">Use ${esc(it.name)}</button>`
+      : have ? `<button class="btn wide" data-act="wear" data-id="${it.id}">${WARDROBE.includes(it.slot) ? "Wear" : "Use"} ${esc(it.name)}</button>`
       : it.level && s.level < it.level ? `<p class="sub" style="text-align:center;margin:10px 0 0">Unlocks free at level ${it.level}. Keep reading, you're getting there!</p>`
       : it.gift ? `<p class="sub" style="text-align:center;margin:10px 0 0">🎁 ${esc(it.note.replace("Gift: ", "A gift when you "))}. You'll get there!</p>`
       : s.beams >= it.price ? `<button class="btn wide" data-act="buy" data-id="${it.id}">Get it for ${it.price} 🌙</button>`
       : `<p class="sub" style="text-align:center;margin:10px 0 0">${it.price - s.beams} more 🌙 to go. Finishing a book earns 10–30!</p>`;
   }
-  const html = `<div class="row-between"><div class="big-q" style="text-align:left;margin:0">Shop</div><span class="beams">${s.beams.toLocaleString()} 🌙</span></div>
+  const html = `<div class="row-between"><div class="big-q" style="text-align:left;margin:0">${shopTab === "wardrobe" ? "Wardrobe" : "Library"}</div><span class="beams">${s.beams.toLocaleString()} 🌙</span></div>
+   <div class="seg" style="margin-top:8px">${[["wardrobe", `🦇 ${esc(petName())}'s wardrobe`], ["library", "🏠 Library"]].map(([k, l]) => `<button class="${shopTab === k ? "on" : ""}" data-act="shopTab" data-v="${k}">${l}</button>`).join("")}</div>
    <div id="shopPrev">${preview}</div>
-   <div class="chips" id="shopTabs">${SLOTS.map(([k, l]) => `<button class="chip ${shopSlot === k ? "on" : ""}" data-act="shopSlot" data-v="${k}">${l}</button>`).join("")}</div>
+   <div class="chips" id="shopTabs">${tabSlots(shopTab).map(([k, l]) => `<button class="chip ${shopSlot === k ? "on" : ""}" data-act="shopSlot" data-v="${k}">${l}</button>`).join("")}</div>
+   <div class="toggle" style="border:none;padding:6px 0 0">Show only items I own<button class="sw ${ownedOnly ? "on" : ""}" data-act="ownedOnly" aria-pressed="${ownedOnly}" aria-label="Show only items I own"></button></div>
    <div class="shopgrid">${items.map(i => { const have = owns(p, i), wearing = L[i.slot] === i.id;
-     return `<button class="shopitem ${sel === i.id ? "on" : ""}" data-act="shopPick" data-id="${i.id}"><span class="ic">${i.slot === "fur" ? `<i class="swatch" style="background:${FUR[i.id][0]}"></i>` : i.icon}</span><b>${esc(i.name)}</b><small>${wearing ? "Using ✓" : have ? "Yours" : i.note ? esc(i.note) : i.price + " 🌙"}</small></button>`; }).join("")}</div>
+     return `<button class="shopitem ${sel === i.id ? "on" : ""}" data-act="shopPick" data-id="${i.id}"><span class="ic">${i.slot === "fur" ? `<i class="swatch" style="background:${FUR[i.id][0]}"></i>` : i.icon}</span><b>${esc(i.name)}</b><small>${wearing ? "Using ✓" : have ? "Yours" : i.note ? esc(i.note) : i.price + " 🌙"}</small></button>`; }).join("") || `<p class="sub" style="grid-column:1/-1">Nothing here yet. Keep reading to unlock more!</p>`}</div>
    <div id="shopAct">${action}</div>`;
-  if (first || !document.getElementById("shopTabs")) sheet(html);
+  if (first || !document.getElementById("shopTabs")) sheet(html, { onClose: () => { prevBat?.destroy(); prevBat = null; } });
   else { const sh = document.querySelector(".sheet"), st = sh.scrollTop; sh.innerHTML = `<div class="grab"></div>${html}`; sh.scrollTop = st; }
+  prevBat?.destroy();
+  const slot = document.querySelector(".sheet #batSlot");
+  if (slot) { prevBat = previewBat(slot, tryLook, spotsFor(tryLook)); if (sel && WARDROBE.includes(ITEMS.find(i => i.id === sel)?.slot)) prevBat.play("twirl"); else if (sel) prevBat.play("hop"); }
 }
+on("libShop", () => { shopTab = "library"; shopSlot = tabSlots("library")[0][0]; tryLook = look(pet()); sel = null; drawShop(true); });
+on("shopTab", el => { shopTab = el.dataset.v; shopSlot = tabSlots(shopTab)[0][0]; sel = null; tryLook = look(pet()); drawShop(); });
+on("ownedOnly", () => { ownedOnly = !ownedOnly; drawShop(); });
 on("shopSlot", el => { shopSlot = el.dataset.v; sel = null; tryLook = look(pet()); drawShop(); });
 on("shopPick", el => { sel = el.dataset.id; const it = ITEMS.find(i => i.id === sel); tryLook = { ...look(pet()), [it.slot]: it.id }; drawShop(); });
+function announce(it) {
+  if (WARDROBE.includes(it.slot)) batEvent("wear", { item: it });
+  else batEvent("room", { item: it, spot: ITEM_SPOT[it.slot] });
+}
 on("buy", el => {
   const it = ITEMS.find(i => i.id === el.dataset.id), s = petStats();
   if (s.beams < it.price) return toast("Not quite enough moonbeams yet");
   const p = pet(); setPet({ owned: { ...(p.owned || {}), [it.id]: it.price }, look: { ...look(p), [it.slot]: it.id } });
-  tryLook = look(pet()); drawShop(); bats(); toast(`${petName()} loves the ${it.name.toLowerCase()}! 💜`); rerender();
+  tryLook = look(pet()); drawShop(); bats(); toast(`${petName()} loves the ${it.name.toLowerCase()}! 💜`); rerender(); announce(it);
 });
-on("wear", el => { const it = ITEMS.find(i => i.id === el.dataset.id), p = pet(); setPet({ look: { ...look(p), [it.slot]: it.id } }); tryLook = look(pet()); drawShop(); rerender(); });
+on("wear", el => { const it = ITEMS.find(i => i.id === el.dataset.id), p = pet(); setPet({ look: { ...look(p), [it.slot]: it.id } }); tryLook = look(pet()); drawShop(); rerender(); announce(it); });
 on("takeOff", el => { const p = pet(), L = { ...look(p) }; delete L[el.dataset.slot]; setPet({ look: L }); tryLook = look(pet()); drawShop(); rerender(); });
 void plural; void levelFor;

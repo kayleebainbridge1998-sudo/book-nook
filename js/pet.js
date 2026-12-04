@@ -47,7 +47,7 @@ export function mood() {
 }
 
 /* ---------- shop ---------- */
-export const SLOTS = [["fur", "Colours"], ["hat", "Hats"], ["glasses", "Glasses"], ["sweater", "Sweaters"], ["scarf", "Scarves"], ["chair", "Chairs"], ["blanket", "Blankets"], ["rug", "Rugs"], ["lamp", "Lights"], ["plant", "Plants"], ["books", "Books"], ["wallpaper", "Wallpaper"], ["theme", "Libraries"]];
+export const SLOTS = [["fur", "Colours"], ["hat", "Hats"], ["bow", "Bows"], ["glasses", "Glasses"], ["sweater", "Sweaters"], ["scarf", "Scarves"], ["chair", "Chairs"], ["blanket", "Blankets"], ["rug", "Rugs"], ["lamp", "Lights"], ["plant", "Plants"], ["books", "Books"], ["wallpaper", "Wallpaper"], ["theme", "Libraries"]];
 export const FUR = {
   plum: ["#4a5163"], cocoa: ["#7d604f"], midnight: ["#2f2a3a"], silver: ["#9a9db0"], ginger: ["#cf7d43"], lavender: ["#a99bd8"],
   mint: ["#70b597"], rose: ["#dd7d99"], golden: ["#d5aa3f"], galaxy: ["#35347c"],
@@ -73,6 +73,10 @@ export const ITEMS = [
   { id: "witch", slot: "hat", name: "Witch hat", icon: "🧙", price: 60 },
   { id: "santa", slot: "hat", name: "Santa hat", icon: "🎅", price: 40 },
   { id: "crown", slot: "hat", name: "Tiny crown", icon: "👑", price: 120 },
+  { id: "flowers", slot: "hat", name: "Flower crown", icon: "🌸", price: 55 },
+  { id: "pinkbow", slot: "bow", name: "Pink bow", icon: "🎀", price: 25 },
+  { id: "blackbow", slot: "bow", name: "Black bow", icon: "🖤", price: 25 },
+  { id: "starclip", slot: "bow", name: "Star clip", icon: "⭐", price: 35 },
   { id: "grad", slot: "hat", name: "Graduation cap", icon: "🎓", price: 0, level: 5, note: "Free at level 5" },
   { id: "round", slot: "glasses", name: "Reading glasses", icon: "👓", price: 25 },
   { id: "heartg", slot: "glasses", name: "Heart glasses", icon: "💕", price: 40 },
@@ -81,6 +85,8 @@ export const ITEMS = [
   { id: "stripe", slot: "sweater", name: "Striped jumper", icon: "🦓", price: 45 },
   { id: "cable", slot: "sweater", name: "Cream cable knit", icon: "🤍", price: 50 },
   { id: "xmas", slot: "sweater", name: "Christmas jumper", icon: "🎄", price: 60 },
+  { id: "hoodie", slot: "sweater", name: "Sky hoodie", icon: "🩵", price: 50 },
+  { id: "bowtie", slot: "scarf", name: "Bow tie", icon: "🎀", price: 30 },
   { id: "red", slot: "scarf", name: "Cherry scarf", icon: "🧣", price: 20 },
   { id: "mint", slot: "scarf", name: "Mint scarf", icon: "🌱", price: 20 },
   { id: "armchair", slot: "chair", name: "Purple armchair", icon: "🛋️", price: 0, starter: true },
@@ -111,6 +117,7 @@ export const ITEMS = [
   { id: "tower", slot: "theme", name: "Moonlit tower", icon: "🏰", price: 150 },
   { id: "gothic", slot: "theme", name: "Gothic library", icon: "🕯️", price: 200 },
 ];
+export const WARDROBE = ["fur", "hat", "bow", "glasses", "sweater", "scarf"];
 export const DEFAULT_LOOK = { fur: "plum", chair: "armchair", rug: "roundrug", wallpaper: "plainwall", theme: "cosy" };
 export const owns = (pet, it) => it.starter || !!(pet.owned && it.id in pet.owned) || !!(it.level && petStats().level >= it.level) || !!(it.gift && it.gift(milestones()));
 export const look = pet => ({ ...DEFAULT_LOOK, ...(pet.look || {}) });
@@ -201,55 +208,41 @@ function stacksSVG(on) {
 }
 
 /** The bat (kawaii: round head, big ears and eyes, scalloped wings). Drawn sitting at (0,0). */
-/**
- * The bat: the licensed illustration (img/bat/bat-<colour>.webp, 760×513) with clothes
- * layered on top, Neopets-style. Clothes are drawn in the picture's own pixel space.
- */
-const BAT_W = 760, BAT_H = 513;
-const OUT = `stroke="${INK}" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"`;
-const EYES = [[310, 240], [440, 215]];
-export function batSVG(L, { sleepy, scale = 0.25 } = {}) {
-  const furId = FUR[L.fur] ? L.fur : "plum", lid = FUR[furId][0];
-  const head = (inner) => `<g transform="rotate(-10 375 150)">${inner}</g>`;
-  const hat = {
-    beanie: head(`<path d="M298 160Q300 70 375 68Q450 70 452 160z" fill="#f08aa8" ${OUT}/><path d="M330 96q45-20 90 0" stroke="#d96d8d" stroke-width="7" fill="none"/><rect x="290" y="146" width="170" height="30" rx="15" fill="#d96d8d" ${OUT}/><circle cx="375" cy="62" r="18" fill="#fdf0e2" ${OUT}/>`),
-    beret: head(`<ellipse cx="388" cy="132" rx="92" ry="30" fill="#e0565b" ${OUT} transform="rotate(-10 388 132)"/><path d="M395 104v-18" ${OUT}/>`),
-    witch: head(`<ellipse cx="375" cy="152" rx="128" ry="24" fill="#3b2c6e" ${OUT}/><path d="M318 150Q340 70 372 20Q380 6 392 18l-12 14 18 4Q405 90 432 150z" fill="#3b2c6e" ${OUT}/><path d="M326 130h100" stroke="#c9a24a" stroke-width="14"/><rect x="363" y="122" width="22" height="16" rx="3" fill="#f2c94c" ${OUT}/>`),
-    santa: head(`<path d="M300 158Q306 70 380 62Q450 60 488 120L470 132Q440 100 440 158z" fill="#e0565b" ${OUT}/><rect x="292" y="146" width="164" height="30" rx="15" fill="#fff" ${OUT}/><circle cx="482" cy="132" r="18" fill="#fff" ${OUT}/>`),
-    crown: head(`<path d="M318 160l-6-62 34 28 29-46 29 46 34-28-6 62z" fill="#f2c94c" ${OUT}/><circle cx="375" cy="130" r="9" fill="#f08aa8" ${OUT}/><circle cx="335" cy="140" r="6" fill="#8cc3d9" stroke="${INK}" stroke-width="4"/><circle cx="415" cy="140" r="6" fill="#8cc3d9" stroke="${INK}" stroke-width="4"/>`),
-    grad: head(`<path d="M322 160v-26h106v26q-53 14-106 0z" fill="#3b2c6e" ${OUT}/><path d="M375 88l112 34-112 34-112-34z" fill="#3b2c6e" ${OUT}/><path d="M470 128v52" stroke="#f2c94c" stroke-width="6"/><circle cx="470" cy="186" r="10" fill="#f2c94c" ${OUT}/><circle cx="375" cy="122" r="7" fill="#f2c94c"/>`),
-  }[L.hat] || "";
-  const [[lx, ly], [rx, ry]] = EYES;
-  const heart = (x, y) => `<path d="M${x} ${y + 34}l-36-34a20 20 0 0 1 36-26a20 20 0 0 1 36 26z" fill="#f08aa877" stroke="#d14d78" stroke-width="7" stroke-linejoin="round"/>`;
-  const starP = (x, y) => `<path d="M${x} ${y - 46}l13 28 31 4-23 21 6 31-27-15-27 15 6-31-23-21 31-4z" fill="#f2c94c77" stroke="#c9a24a" stroke-width="6" stroke-linejoin="round"/>`;
-  const glasses = {
-    round: `<g fill="#ffffff33" ${OUT}><circle cx="${lx}" cy="${ly}" r="44"/><circle cx="${rx}" cy="${ry}" r="44"/></g><path d="M352 232q24-14 46-20" ${OUT} fill="none"/><path d="M266 246l-28 4M484 205l26-10" ${OUT}/>`,
-    heartg: `${heart(lx, ly)}${heart(rx, ry)}<path d="M346 238q28-16 58-24" stroke="#d14d78" stroke-width="7" fill="none"/>`,
-    starg: `${starP(lx, ly)}${starP(rx, ry)}<path d="M350 234q26-14 50-20" stroke="#c9a24a" stroke-width="6" fill="none"/>`,
-  }[L.glasses] || "";
-  const sw = {
-    lav: ["#c9bdf0", ""],
-    stripe: ["#fdf0e2", `<path d="M322 398q80 14 162-4M326 434q76 12 152-4" stroke="#f08aa8" stroke-width="14" fill="none"/>`],
-    cable: ["#f6efe2", `<path d="M362 370q14 16 0 32t0 32 0 30M440 368q-14 16 0 32t0 32 0 30" stroke="#ddd0b8" stroke-width="9" fill="none"/>`],
-    xmas: ["#3f8a6a", `<path d="M324 392q80 14 160-4" stroke="#fff" stroke-width="9" stroke-dasharray="12 12" fill="none"/><path d="M400 404l26 40h-52z" fill="#9fd9b9" stroke="${INK}" stroke-width="5" stroke-linejoin="round"/><circle cx="400" cy="400" r="7" fill="#f2c94c"/><path d="M330 446q70 12 140-4" stroke="#e0565b" stroke-width="11" fill="none"/>`],
-  }[L.sweater];
-  const sweater = sw ? `<path d="M318 352C310 400 318 450 345 466C380 482 440 480 466 463C490 446 494 396 483 350Q400 370 318 352Z" fill="${sw[0]}" ${OUT}/>${sw[1]}` : "";
-  const scarfC = { red: ["#e0565b", "#b9404a"], mint: ["#7cc7a5", "#5aa585"] }[L.scarf];
-  const scarf = scarfC ? `<path d="M310 352Q400 378 490 344L494 374Q400 410 308 382Z" fill="${scarfC[0]}" ${OUT}/><path d="M440 380l22 84 34-10-20-80z" fill="${scarfC[0]}" ${OUT}/><path d="M448 452l40-12" stroke="${scarfC[1]}" stroke-width="6"/><path d="M340 372q60 16 120 0" stroke="${scarfC[1]}" stroke-width="5" fill="none"/>` : "";
-  const lids = EYES.map(([x, y]) => `<circle cx="${x}" cy="${y}" r="38" fill="${lid}" ${OUT}/><path d="M${x - 24} ${y + 2}q24 20 48 0" ${OUT} fill="none"/>`).join("");
-  return `<g transform="scale(${scale}) translate(${-BAT_W / 2} ${-BAT_H / 2})">
-   <g class="bob">
-    <image href="img/bat/bat-${furId}.webp" width="${BAT_W}" height="${BAT_H}"/>
-    ${sweater}${scarf}
-    <g class="${sleepy ? "" : "lids"}">${lids}</g>
-    ${sleepy ? "" : glasses}${hat}
-   </g></g>`;
+/** Where the bat can go in a room with this look. kind: "perch" (sits with feet on x,y) or "fly" (hovers). */
+export function spotsFor(L) {
+  const seat = { beanbag: 168, rocking: 178, wingback: 172 }[L.chair] || 174;
+  const S = {
+    stage: { x: 190, y: 104, kind: "fly" },
+    chair: { x: 190, y: seat, kind: "perch" },
+    chairBack: { x: 190, y: { beanbag: 160, rocking: 96, wingback: 86 }[L.chair] || 92, kind: "perch" },
+    sill: { x: 296, y: 121, kind: "perch" },
+    shelf: { x: 74, y: 128, kind: "perch" },
+    rug: { x: 210, y: 226, kind: "perch" },
+    air1: { x: 110, y: 70, kind: "fly" }, air2: { x: 230, y: 60, kind: "fly" }, air3: { x: 290, y: 150, kind: "fly" }, air4: { x: 160, y: 120, kind: "fly" },
+  };
+  const deco = (name, x, y, kind, say, react) => { S[name] = { x, y, kind, deco: true, say, react }; };
+  if (L.lamp === "floorlamp") deco("lamp", 284, 98, "perch", "So cosy and warm up here!");
+  if (L.lamp === "candles") deco("lamp", 283, 150, "fly", "Candlelight reading is the best.");
+  if (L.lamp === "fairy") deco("lamp", 180, 38, "fly", "Twinkle twinkle! ✨");
+  if (L.plant === "monstera") deco("plant", 330, 170, "perch", "Hello, leafy friend!");
+  if (L.plant === "cactus") deco("plant", 331, 180, "perch", "", "ouch");
+  if (L.plant === "ivy") deco("plant", 142, 70, "fly", "The ivy smells lovely.");
+  if (L.books === "stacks") deco("books", 126, 214, "perch", "So many books, so little time!");
+  if (L.books === "rare") deco("books", 54, 40, "fly", "Ooh, gold edges! Fancy.");
+  if (L.blanket) deco("blanket", 236, 150, "perch", "Snuggly!");
+  if (L.rug && L.rug !== "roundrug") deco("rugDeco", 170, 228, "perch", "I love this rug!");
+  if (L.wallpaper && L.wallpaper !== "plainwall") deco("wall", 214, 46, "fly", "Pretty wallpaper!");
+  if (L.theme && L.theme !== "cosy") deco("view", 295, 64, "fly", "What a view!");
+  return S;
 }
+/** Which room spot a library item lives at (so the bat can go and look at it). */
+export const ITEM_SPOT = { lamp: "lamp", plant: "plant", books: "books", blanket: "blanket", rug: "rugDeco", wallpaper: "wall", theme: "view", chair: "chair" };
 
-/** Whole room. `L` is the look (slots → item ids). */
-export function roomSVG(L, { sleepy, bookCols = [], readingCol } = {}) {
+/** Whole room. `L` is the look (slots → item ids). The living bat is mounted into #batSlot. */
+export function roomSVG(L, { bookCols = [], level = 1, trophies = 0 } = {}) {
   const t = THEMES[L.theme] || THEMES.cosy, wp = wallpaper(L.wallpaper, t);
-  const batY = 112;
+  const cups = Array.from({ length: Math.min(4, trophies) }, (_, i) => `<g transform="translate(${94 + i * 10} 34)"><path d="M-4 -12h8v5a4 4 0 0 1 -8 0z" fill="#f2c94c" stroke-width="1.4"/><rect x="-3" y="-3" width="6" height="3" fill="#c9a24a" stroke-width="1.2"/></g>`).join("");
+  const stars = "★".repeat(Math.min(5, Math.ceil(level / 2)));
   return `<svg viewBox="0 0 360 250" class="room" role="img" aria-label="Your bat's little library">
   <defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${t.sky[0]}"/><stop offset="1" stop-color="${t.sky[1]}"/></linearGradient>${wp}</defs>
   <rect width="360" height="200" fill="${t.wall}"/>${wp ? `<rect width="360" height="200" fill="url(#wp)"/>` : ""}
@@ -258,13 +251,15 @@ export function roomSVG(L, { sleepy, bookCols = [], readingCol } = {}) {
    <rect x="-4" y="190" width="368" height="9" fill="${t.woodL}"/>
    ${lampSVG(L.lamp === "fairy" ? "fairy" : "")}
    ${windowSVG(t)}
-   ${shelfSVG(t, bookCols, L)}
+   <g class="cert"><rect x="176" y="24" width="48" height="36" rx="3" fill="${t.woodL}"/><rect x="181" y="29" width="38" height="26" rx="2" fill="#fdf8ee" stroke-width="1.6"/>
+    <text x="200" y="41" text-anchor="middle" font-family="Caveat,cursive" font-weight="700" font-size="11" fill="${INK}" stroke="none">Level ${level}</text>
+    <text x="200" y="51" text-anchor="middle" font-size="7" fill="#c9a24a" stroke="none">${stars}</text></g>
+   ${shelfSVG(t, bookCols, L)}${cups}
    ${rugSVG(L.rug)}${stacksSVG(L.books === "stacks")}
    ${chairSVG(L.chair)}${blanketSVG(L.blanket)}
    ${L.lamp && L.lamp !== "fairy" ? lampSVG(L.lamp) : ""}${plantSVG(L.plant)}
   </g>
-  <g transform="translate(196 ${batY})" class="batwrap" data-act="petBat">${batSVG(L, { sleepy, scale: 0.27 })}</g>
-  ${sleepy ? `<g class="zzz" font-family="Caveat,cursive" font-weight="700" fill="${INK}"><text x="228" y="82" font-size="16">z</text><text x="238" y="68" font-size="20">z</text><text x="250" y="52" font-size="24">Z</text></g>` : ""}
+  <g id="batSlot" data-act="petBat" style="cursor:pointer"></g>
   </svg>`;
 }
 export { esc };

@@ -7,7 +7,7 @@ A cosy, private reading journal that installs to the Home Screen on iPhone and A
 - **TBR**: books to read next, with one tap to start reading
 - **Month**: calendar with dots for books started and finished, plus a year view
 - **Challenges**: weekly bonus challenges plus yearly, monthly, ARC and custom goals that earn moonbeams for the bat
-- **Reading bat**: gets wiser with every book (10 levels), never gets sad; spend moonbeams on colours, outfits, furniture and new libraries, or unlock gifts through reading milestones
+- **Reading bat**: a living, animated companion in its little library (see below); gets wiser with every book (10 levels); spend moonbeams on its wardrobe and on library decorations, or unlock gifts through reading milestones
 - **Stats**: charts, wheels and an animated year-end Wrapped
 - Reviews with quarter stars, chilli spice ratings, category ratings, moods, tropes, quotes and reading time
 - Cover photos from Open Library / Google Books or your own camera
@@ -39,3 +39,16 @@ No build step: it's plain HTML, CSS and JavaScript modules. To try it locally ru
 
 The app caches its files for offline use. After changing any file, bump `VERSION` in `sw.js`
 so phones pick up the new version (it applies the next time the app is opened).
+
+## The bat (js/bat/)
+
+The bat is a rigged cut-out puppet built from the licensed illustration:
+
+- `img/bat/<colour>/*.webp` – the artwork cut into wings, ears, head and body (face removed), one set per fur colour
+- `art.js` – part positions and pivots, the vector face and its **expressions**, and **wardrobe** items (each rides on a body part)
+- `character.js` – the animation engine: springs, breathing, flapping, blinking, looking around, ear twitches, poses (fly / sit / read / nap), props and effects
+- `clips.js` – keyframed **actions** (wave, dance, celebrate, stretch, twirl…); add a clip here to give the bat a new move
+- `brain.js` – personality: what it does in the room, what it says, and how it **reacts to app events** (`batEvent("bookFinished", { book })`)
+- `companion.js` – keeps one living bat across screen redraws, the mini bat in the header and the pop-up bat on other screens
+
+Room spots (where the bat can perch, read or nap, and decorations it visits) come from `spotsFor()` in `js/pet.js`.

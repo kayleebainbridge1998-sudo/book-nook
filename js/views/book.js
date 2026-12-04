@@ -7,6 +7,7 @@ import { CATS, GENRES, FORMATS, OWN, MOODS, PACES, TROPES, ARC_SOURCES, STATUS }
 import { findCovers, coverColor, bakeCover } from "../lookup.js";
 import { statusPill } from "./common.js";
 import { bookWisdom, bookBeams } from "../pet.js";
+import { batEvent } from "../bat/brain.js";
 
 const num = v => (+v).toFixed(2).replace(/\.?0+$/, "");
 
@@ -204,7 +205,9 @@ on("saveEdit", async () => {
   const prev = getBook(d.id); applyRules(d, prev);
   const isNew = !prev, newFlow = S.newFlow;
   const spicy = d.status === "done" && d.spice >= 5 && !(prev && prev.status === "done" && prev.spice >= 5);
-  await saveBook(d); if (spicy) bats({ emoji: "🍆" }); S.draft = null; S.newFlow = false;
+  await saveBook(d); if (spicy) bats({ emoji: "🍆" });
+  if (isNew) batEvent("bookAdded", { book: d });
+  if (d.status === "done" && !(prev && prev.status === "done")) setTimeout(() => batEvent("bookFinished", { book: d }), 900); S.draft = null; S.newFlow = false;
   go("book/" + d.id);
   if (isNew && newFlow && !["done", "dnf", "wishlist", "reading"].includes(d.status)) nowSheet(d.id);
   else toast(isNew ? "Book added ✓" : "Saved ✓");
@@ -226,7 +229,7 @@ export function nowSheet(id) {
   <div class="btnrow"><button class="btn" style="flex:1" data-act="nowYes" data-id="${id}">Yes, start today</button><button class="btn soft" style="flex:1" data-act="nowNo" data-id="${id}">Not yet</button></div>
   <button class="linkbtn" style="display:block;margin:8px auto 0" data-act="nowRead" data-id="${id}">I've already read it</button>`);
 }
-on("nowYes", async el => { const b = getBook(el.dataset.id); b.status = "reading"; b.start = today(); await saveBook(b); sheet(`<div class="ok"><div class="em">🦇</div><div class="big-q">Happy reading!</div><p class="sub">Start date set to today. It's on your calendar and in Current reads.</p></div><button class="btn wide" data-act="closeSheet">Done</button>`); });
+on("nowYes", async el => { const b = getBook(el.dataset.id); b.status = "reading"; b.start = today(); await saveBook(b); setTimeout(() => batEvent("bookStarted", { book: b }), 1500); sheet(`<div class="ok"><div class="em">🦇</div><div class="big-q">Happy reading!</div><p class="sub">Start date set to today. It's on your calendar and in Current reads.</p></div><button class="btn wide" data-act="closeSheet">Done</button>`); });
 on("nowNo", el => sheet(`<div class="ok"><div class="em">🔖</div><div class="big-q">Add it to your TBR?</div></div>
   <div class="btnrow"><button class="btn" style="flex:1" data-act="nowTbr" data-id="${el.dataset.id}">Yes, add to TBR</button><button class="btn soft" style="flex:1" data-act="nowLib" data-id="${el.dataset.id}">No, Library only</button></div>`));
 on("nowTbr", async el => { const b = getBook(el.dataset.id); b.status = "tbr"; await saveBook(b); sheet(`<div class="ok"><div class="em">🔖</div><div class="big-q">On your TBR shelf</div><p class="sub">It'll come off the TBR automatically when you add an end date.</p></div><button class="btn wide" data-act="closeSheet">Done</button>`); });
@@ -263,6 +266,7 @@ on("saveFinish", async el => {
   const name = ((prof().pet || {}).name || "Your bat");
   toast(`🦇 ${name} learned so much from ${b.title}! +${bookWisdom(b)} wisdom, +${bookBeams(b) + (b.review ? 5 : 0)} 🌙`, 4200);
   bats(b.spice >= 5 ? { emoji: "🍆" } : {});
+  batEvent("bookFinished", { book: b });
 });
 on("dnfSheet", el => {
   const b = getBook(el.dataset.id);
@@ -273,7 +277,7 @@ on("dnfSheet", el => {
 });
 on("saveDnf", async el => {
   const b = getBook(el.dataset.id); b.status = "dnf"; b.dnfPage = +document.getElementById("dnf-p").value || ""; b.dnfWhy = document.getElementById("dnf-r").value.trim(); b.dnfOn = today();
-  await saveBook(b); closeSheet(); toast("Moved to DNF");
+  await saveBook(b); closeSheet(); toast("Moved to DNF"); batEvent("bookDnf", { book: b });
 });
 
 /* ================= dates & reading time ================= */

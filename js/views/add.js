@@ -6,6 +6,7 @@ import { on, sheet, closeSheet, toast, coverImg } from "../ui.js";
 import { FORMATS, OWN } from "../consts.js";
 import { searchBooks, findCovers, coverColor, startScan, stopScan } from "../lookup.js";
 import { newDraft, nowSheet } from "./book.js";
+import { batEvent } from "../bat/brain.js";
 
 let cand = null;   // the book being added
 
@@ -112,7 +113,7 @@ on("candSave", async () => {
   if (cand.own === "none") cand.status = "wishlist";
   if (cand.own !== "arc") delete cand.arc;
   if (cand.cover) { const c = await Promise.race([coverColor(cand.cover), new Promise(r => setTimeout(() => r(null), 2500))]); if (c) cand.color = c; }
-  const b = await saveBook(cand); cand = null;
+  const b = await saveBook(cand); cand = null; batEvent("bookAdded", { book: b });
   go("book/" + b.id);
   if (b.status === "wishlist") { closeSheet(); toast("Added to your Wishlist 🎁"); }
   else nowSheet(b.id);

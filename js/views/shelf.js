@@ -6,6 +6,7 @@ import { on, sheet, closeSheet, toast, coverHTML } from "../ui.js";
 import { GENRES } from "../consts.js";
 import { owned, isArcPending, shelfBlock, currentReads, bookRow, sortBooks } from "./common.js";
 import { petHome } from "./bat.js";
+import { batEvent } from "../bat/brain.js";
 
 function alerts() {
   const t = today(), out = [];
@@ -77,6 +78,7 @@ on("readToday", () => {
   const p = prof(), d = today(); const days = new Set(p.readDays || []);
   days.has(d) ? days.delete(d) : days.add(d);
   setProf({ readDays: [...days].sort().slice(-800) }); toast(days.has(d) ? "Logged! 🔥 Keep the streak going" : "Removed today's check-in");
+  if (days.has(d)) batEvent("readToday");
 });
 on("libFilter", el => { Object.assign(S.lib, { status: "All", genre: "", format: "", own: "", trope: "", shelf: "", q: "" }); S.lib[el.dataset.k] = el.dataset.v; go("library"); });
 on("newShelf", () => {
@@ -92,6 +94,7 @@ on("startRead", async el => {
   const b = getBook(el.dataset.id); if (!b) return;
   if (b.status === "tbr") b.fromTbr = true;
   b.status = "reading"; b.start = today(); b.end = null; await saveBook(b); closeSheet(); toast("Moved to Current reads 📖");
+  batEvent("bookStarted", { book: b });
 });
 on("pickTbr", () => {
   const cand = sortBooks(allBooks().filter(b => owned(b) && (b.status === "library" || !b.status)), "title");

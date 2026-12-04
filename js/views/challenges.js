@@ -6,6 +6,8 @@ import { on, sheet, closeSheet, toast, bats } from "../ui.js";
 import { GENRES } from "../consts.js";
 import { eventsByDay } from "./month.js";
 import { GOAL_REWARD } from "../pet.js";
+import { batEvent } from "../bat/brain.js";
+import { homeVisible } from "../bat/companion.js";
 
 const TYPES = { manual: "I'll count it myself", genre: "Books in a genre", tbr: "Books from my TBR", pages: "Pages read", arc: "ARC reviews posted" };
 
@@ -46,7 +48,7 @@ export function streak() {
 export function checkGoals() {
   const p = prof(), cel = { ...(p.celebrated || {}) }; let fresh = null;
   goals().forEach(g => { if (g.n > 0 && g.v >= g.n && !cel[g.key]) { cel[g.key] = true; fresh = fresh || g; } });
-  if (fresh) { setProf({ celebrated: cel }); setTimeout(() => { bats(); toast(`🎉 ${fresh.name}: goal reached! +${GOAL_REWARD(fresh.key)} 🌙 for your bat`, 3500); }, 300); }
+  if (fresh) { setProf({ celebrated: cel }); setTimeout(() => { bats(); if (!homeVisible()) toast(`🎉 ${fresh.name}: goal reached! +${GOAL_REWARD(fresh.key)} 🌙 for your bat`, 3500); batEvent("goalReached", { goal: fresh.name }); }, 300); }
 }
 
 export function challengesView() {

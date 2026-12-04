@@ -11,6 +11,7 @@ import "./views/add.js";
 import { monthView } from "./views/month.js";
 import { checkGoals } from "./views/challenges.js";
 import { challengesTab, checkPet, unclaimed, meetSheet } from "./views/bat.js";
+import { mountCompanion } from "./bat/companion.js";
 import { statsView } from "./views/stats.js";
 import { syncLabel } from "./views/settings.js";
 import { authView, bindAuth, setAuthMode } from "./views/auth.js";
@@ -49,6 +50,7 @@ function render() {
   if (S.route === "library") bindLibraryInputs();
   if (S.route === "edit") bindEditInputs();
   scr.scrollTop = keep; lastRoute = key;
+  try { mountCompanion(); } catch (e) { console.warn(e); }
 }
 setRender(render);
 const softRender = debounce(() => { if (S.user && S.route !== "edit") render(); }, 120);
