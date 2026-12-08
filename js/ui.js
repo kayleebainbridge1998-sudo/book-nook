@@ -112,7 +112,7 @@ export function bats({ emoji } = {}) {
   if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
   const c = document.getElementById("fx"), app = document.querySelector(".app"), x = c.getContext("2d");
   c.width = app.clientWidth; c.height = app.clientHeight;
-  const cols = ["#a99bd6", "#f2b48a", "#3f3666", "#d9638c", "#c9a24a"], batCols = ["#3f3666", "#5b4a9c", "#8a78d6", "#2c2545"];
+  const cols = ["#8fae79", "#f4e7c9", "#4d6243", "#d9962e", "#c0634f"], batCols = ["#2b3326", "#4d6243", "#6b8560", "#1e2619"];
   const P = Array.from({ length: emoji ? 120 : 100 }, (_, i) => {
     const em = emoji && i % 3 === 0, isBat = !em && i % 5 < 3;
     return { x: c.width / 2, y: c.height * .45, vx: (Math.random() - .5) * 12, vy: -Math.random() * 11 - 3, s: isBat ? 10 + Math.random() * 9 : em ? 22 + Math.random() * 12 : 5 + Math.random() * 4, bat: isBat, em, bc: batCols[i % 4], c: cols[i % 5], r: Math.random() * 6, f: Math.random() * 6 };

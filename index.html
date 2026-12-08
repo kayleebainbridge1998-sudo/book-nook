@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Book Nook</title>
 <meta name="description" content="A cosy, private reading journal: shelves, reviews, reading calendar, challenges and stats.">
-<meta name="theme-color" content="#fbf9fe">
+<meta name="theme-color" content="#ebe8d8">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" href="icons/favicon-64.png">
 <link rel="apple-touch-icon" href="icons/icon-180.png">
@@ -15,7 +15,7 @@
 <meta name="apple-mobile-web-app-title" content="Book Nook">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Lora:ital,wght@0,500;0,600;1,500&family=Nunito:wght@500;700;800&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alata&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700;9..40,800&family=Lora:ital,wght@0,500;0,600;1,500&display=swap">
 <script>try{var t=localStorage.getItem("bn-theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}</script>
 <link rel="stylesheet" href="css/app.css">
 </head>
@@ -24,9 +24,9 @@
   <header class="top" id="top" hidden>
     <button class="minibat" id="miniBat" data-act="goto" data-to="shelf" aria-label="Go to your bat" hidden><svg viewBox="-430 -300 860 600" aria-hidden="true"></svg></button>
     <div class="brand"><small id="owner">My</small><b>Book Nook</b></div>
-    <button class="iconbtn" data-act="syncInfo" aria-label="Sync status">☁️<span class="badge" id="syncBadge" hidden></span></button>
-    <button class="iconbtn" data-act="themeToggle" id="themeBtn" aria-label="Switch light or dark mode">🌙</button>
-    <button class="iconbtn" data-act="settings" aria-label="Settings">⚙️</button>
+    <button class="iconbtn" data-act="syncInfo" aria-label="Sync status"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 18h10a4 4 0 0 0 .4-7.98A5.5 5.5 0 0 0 6.7 9.6 4.2 4.2 0 0 0 7 18z"/></svg><span class="badge" id="syncBadge" hidden></span></button>
+    <button class="iconbtn" data-act="themeToggle" id="themeBtn" aria-label="Switch light or dark mode"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.5 14.5A7.5 7.5 0 0 1 9.5 4.5a7.5 7.5 0 1 0 10 10z"/></svg></button>
+    <button class="iconbtn" data-act="settings" aria-label="Settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg></button>
   </header>
   <main class="screen" id="screen"><div class="spinner" aria-label="Loading" style="margin-top:40vh"></div></main>
   <button class="fab" id="fab" data-act="addBook" hidden>+ Add book</button>

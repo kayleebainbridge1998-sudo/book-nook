@@ -60,7 +60,7 @@ function buildWrapped(Y) {
   const list = finishedIn(Y); if (!list.length) return [];
   const slides = [];
   const pages = list.reduce((a, b) => a + (+b.pages || 0), 0);
-  const cols = list.slice(0, 12).map(b => b.color || "#a99bd6");
+  const cols = list.slice(0, 12).map(b => b.color || "#7f9a6c");
   slides.push({ top: `${esc(ownerLabel())} ${Y}`, big: "Wrapped", sub: "Your year in books. Tap to begin.", art: () => `<div class="moon"></div>${flyBats(3, 18)}` });
   slides.push({ top: "This year you finished", count: list.length, sub: `${list.length === 1 ? "book" : "books"}.${list.length >= 52 ? " That's more than one a week!" : list.length >= 12 ? " That's at least one a month!" : ""}`, art: () => `<div class="drop">${cols.map((c, i) => `<i style="background:${c};height:${70 + (i * 23) % 45}px;animation-delay:${i * .09}s"></i>`).join("")}</div>` });
   if (pages) slides.push({ top: "You turned", count: pages, sub: `pages. ${pageFact(pages)}`, art: () => `<div class="flipbook"><div class="l"></div><div class="r"></div><div class="pg"></div><div class="pg"></div><div class="pg"></div></div>` });
@@ -69,7 +69,7 @@ function buildWrapped(Y) {
   const fast = list.map(b => [b, readingHours(b)]).filter(x => x[1]).sort((a, b) => a[1] - b[1])[0];
   if (fast) { const h = fast[1]; const how = h < 24 ? `in about ${Math.max(1, Math.round(h))} ${Math.round(h) === 1 ? "hour" : "hours"}` : `in just ${plural(Math.round(h / 24), "day")}`;
     slides.push({ top: "Your fastest read", big: fast[0].title, sub: `Read ${how}. Couldn't put it down!`, art: () => `<div class="zoom"><div class="lines">${[0, 1, 2, 3].map(i => `<i style="top:${22 + i * 18}%;animation-delay:${i * .17}s"></i>`).join("")}</div>${coverHTML(fast[0], "cover dash", "width:64px;height:96px")}<span class="watch">⏱️</span></div>` }); }
-  const days = new Map(); allBooks().forEach(b => { [[b.start, "start"], [b.status === "done" ? b.end : null, "end"]].forEach(([d, k]) => { if (d && +d.slice(0, 4) === Y && !(k === "start" && d === b.end)) { if (!days.has(d)) days.set(d, []); days.get(d).push({ k, c: b.color || "#a99bd6" }); } }); });
+  const days = new Map(); allBooks().forEach(b => { [[b.start, "start"], [b.status === "done" ? b.end : null, "end"]].forEach(([d, k]) => { if (d && +d.slice(0, 4) === Y && !(k === "start" && d === b.end)) { if (!days.has(d)) days.set(d, []); days.get(d).push({ k, c: b.color || "#7f9a6c" }); } }); });
   const busy = [...days.entries()].sort((a, b) => b[1].length - a[1].length)[0];
   if (busy && busy[1].length > 1) {
     const dt = new Date(busy[0] + "T12:00"), fin = busy[1].filter(x => x.k === "end").length, st = busy[1].length - fin;

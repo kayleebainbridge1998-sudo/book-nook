@@ -1,7 +1,7 @@
 // Pip's wardrobe: clothing fitted to Pip's anatomy, split into layers that ride on body parts.
 //
 // Every item is a function returning pieces for these attachment layers (artwork pixel space, 760×513):
-//   body           – garments fitted to the torso (clipped to Pip's real torso outline)
+//   body           – garments fitted to the torso (clipped to the shirt shape in ANATOMY.torso)
 //   bodyTop        – things behind the head but over the garment (hood, scarf back)
 //   neckFront      – in front of the chin: scarf wrap & ends, bow tie, drawstrings
 //   head           – hats (move with the head)
@@ -14,14 +14,12 @@ const O = (w = 6) => `stroke="${INK}" stroke-width="${w}" stroke-linejoin="round
 
 /* ---------- Pip's anatomy (measured from the artwork) ---------- */
 export const ANATOMY = {
-  // the torso just inside its drawn ink outline (traced from the body cut-out), and a limit that leaves the legs uncovered
-  torso: "M246 300L257 313L289 330L314 340L316 344L313 363L315 389L323 409L335 424L336 444L340 452L349 461L373 469L377 486L383 495L388 496L402 492L407 483L412 480L413 473L409 460L412 451L424 448L452 459L461 459L464 455L464 434L468 422L474 420L484 423L497 434L502 442L506 443L523 437L527 432L524 417L519 411L501 400L496 379L482 369L474 341L461 326L463 317L478 300Z",
-  torsoLimit: "M300 300H486V368L479 374C478 404 470 426 452 440C420 456 372 456 344 440C324 428 304 404 300 380Z",
-  hem: "M316 402C330 432 372 450 412 448C448 444 472 428 482 400",   // follows the belly's lower curve
-  neck: "M306 338Q392 376 478 324",                                   // under the chin
+  // The shirt: Pip's round torso from under the chin to the bottom of the belly, edge to edge, with
+  // no sleeves (wings, legs and feet stay bare). Traced from the supplied shirt-placement reference.
+  torso: "M460 315C455 314 449 320 444 323C438 326 433 328 428 330C422 333 416 334 410 336C405 338 399 340 393 341C387 342 381 343 375 344C369 345 363 346 356 346C350 346 344 346 337 345C331 344 323 341 319 343C314 345 312 349 310 354C308 359 309 367 309 373C309 379 310 385 312 391C314 397 316 402 320 408C323 413 326 418 330 422C335 427 340 431 345 435C350 439 355 441 361 444C366 446 371 448 377 450C383 452 389 453 395 453C401 454 408 454 414 453C420 452 426 451 432 449C437 447 443 445 448 442C453 439 459 435 463 431C468 427 472 422 475 417C479 411 481 406 482 400C483 394 484 388 484 381C484 375 485 369 484 363C483 357 481 351 479 345C477 340 474 334 471 329C468 324 465 316 460 315Z",
+  hem: "M309 373C310 376 310 385 312 391C314 397 316 402 320 408C323 413 326 418 330 422C335 427 340 431 345 435C350 439 355 441 361 444C366 446 371 448 377 450C383 452 389 453 395 453C401 454 408 454 414 453C420 452 426 451 432 449C437 447 443 445 448 442C453 439 459 435 463 431C468 427 472 422 475 417C479 411 481 406 482 400C483 394 484 384 484 381",   // the shirt's lower edge
+  neck: "M300 342C322 343 331 344 337 345C344 346 350 346 356 346C363 346 369 345 375 344C381 343 387 342 393 341C399 340 405 338 410 336C416 334 422 333 428 330C433 328 438 326 444 323C449 320 455 314 460 315L474 312",                          // the shirt's top edge, under the chin
   eyes: [[311, 237], [440, 217]],
-  armholeL: "M318 350C328 362 330 384 322 402",   // where the left wing leaves the body
-  armholeR: "M470 340C462 356 462 380 474 398",   // where the right wing leaves the body
   crown: { x: 362, y: 150, tilt: -9 },          // top of the head between the ears
   earR: [452, 132],                             // base of the right ear
 };
@@ -33,7 +31,7 @@ const shade = (hex, amt) => {
 };
 /** Per-character definitions: the torso clip and knit textures (ids are unique per bat). */
 export function wardrobeDefs(u) {
-  return `<clipPath id="torso${u}"><path d="${ANATOMY.torso}"/></clipPath><clipPath id="torsoLim${u}"><path d="${ANATOMY.torsoLimit}"/></clipPath>
+  return `<clipPath id="torso${u}"><path d="${ANATOMY.torso}"/></clipPath>
    <pattern id="knit${u}" width="14" height="12" patternUnits="userSpaceOnUse"><path d="M1 2l6 7 6-7" fill="none" stroke="#000" stroke-width="2" opacity=".18"/></pattern>
    <pattern id="rib${u}" width="7" height="20" patternUnits="userSpaceOnUse"><path d="M3.5 0v20" stroke="#000" stroke-width="2.2" opacity=".2"/></pattern>
    <radialGradient id="shadeR${u}" cx="478" cy="410" r="110" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#1a1030" stop-opacity=".32"/><stop offset=".55" stop-color="#1a1030" stop-opacity=".14"/><stop offset="1" stop-color="#1a1030" stop-opacity="0"/></radialGradient>
@@ -42,19 +40,20 @@ export function wardrobeDefs(u) {
 }
 /** A garment that fills the torso, with shading, texture, ribbed collar and hem. */
 function torsoGarment(u, { base, trim, texture = "knit", design = "" }) {
-  return `<g clip-path="url(#torso${u})"><g clip-path="url(#torsoLim${u})">
+  const edge = shade(trim, -.3);
+  // ribbed band along an edge: half of each stroke falls inside the shirt; the wider dark stroke
+  // underneath leaves a thin seam line on the band's inner side
+  const band = (d, w) => `<path d="${d}" fill="none" stroke="${edge}" stroke-width="${w + 4}" opacity=".85"/><path d="${d}" fill="none" stroke="${trim}" stroke-width="${w}"/><path d="${d}" fill="none" stroke="url(#rib${u})" stroke-width="${w}"/>`;
+  return `<g clip-path="url(#torso${u})">
     <rect x="290" y="300" width="220" height="170" fill="${base}"/>
     <rect x="290" y="300" width="220" height="170" fill="url(#${texture}${u})"/>
     ${design}
     <rect x="290" y="300" width="220" height="170" fill="url(#shadeR${u})"/>
     <rect x="290" y="300" width="220" height="170" fill="url(#shadeL${u})"/>
-    <path d="${ANATOMY.hem}" fill="none" stroke="${trim}" stroke-width="22"/><path d="${ANATOMY.hem}" fill="none" stroke="url(#rib${u})" stroke-width="22"/>
-    <path d="M316 391C330 421 372 439 412 437C448 433 472 417 482 389" fill="none" stroke="${shade(trim, -.3)}" stroke-width="3" opacity=".8"/>
-    <path d="${ANATOMY.neck}" fill="none" stroke="${trim}" stroke-width="30"/><path d="${ANATOMY.neck}" fill="none" stroke="url(#rib${u})" stroke-width="30"/>
-    <path d="M306 353Q392 393 478 339" fill="none" stroke="${shade(trim, -.3)}" stroke-width="3" opacity=".8"/>
-  </g></g>`;
+    ${band(ANATOMY.hem, 24)}${band(ANATOMY.neck, 30)}
+  </g><path d="${ANATOMY.torso}" fill="none" stroke="${INK}" stroke-width="4.5" stroke-linejoin="round"/>`;
 }
-// A sweater is tailored to the torso only: Pip's own wings come out of the armholes at the shoulders.
+// A sweater is the shirt shape only: no sleeves, Pip's own wings stay free.
 const sweater = (opts, extras = {}) => u => ({
   body: torsoGarment(u, opts) + (extras.body || ""), bodyTop: extras.bodyTop || "", neckFront: extras.neckFront || "",
 });

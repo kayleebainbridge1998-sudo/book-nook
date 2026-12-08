@@ -1,5 +1,5 @@
 // Bookshelf (home) and TBR tabs.
-import { esc, norm, fmtDay, daysBetween, today, plural } from "../util.js";
+import { esc, norm, fmtDay, daysBetween, today, plural, isoDay } from "../util.js";
 import { allBooks, getBook, saveBook } from "../store.js";
 import { S, rerender, go, prof, setProf } from "../state.js";
 import { on, sheet, closeSheet, toast, coverHTML } from "../ui.js";
@@ -7,6 +7,9 @@ import { GENRES } from "../consts.js";
 import { owned, isArcPending, shelfBlock, currentReads, bookRow, sortBooks } from "./common.js";
 import { petHome } from "./bat.js";
 import { batEvent } from "../bat/brain.js";
+import { goals, streak } from "./challenges.js";
+import { eventsByDay } from "./month.js";
+import { ICON } from "../icons.js";
 
 function alerts() {
   const t = today(), out = [];
@@ -23,10 +26,51 @@ function alerts() {
   return out.join("");
 }
 
+
+/* ---------- home dashboard ---------- */
+function hello() {
+  const h = new Date().getHours(), name = prof().name;
+  const part = h < 5 ? "Up late" : h < 12 ? "Good morning" : h < 18 ? "Good afternoon" : "Good evening";
+  const d = new Date().toLocaleDateString(undefined, { weekday: "long", day: "numeric", month: "long" });
+  return `<div class="hello"><p class="sub">${esc(d)}</p><h2>${part}${name ? ", " + esc(name) : ""}</h2></div>`;
+}
+
+function weekCard() {
+  const p = prof(), t = today(), days = new Set(p.readDays || []);
+  eventsByDay().forEach((_, k) => days.add(k));
+  const d0 = new Date(); d0.setDate(d0.getDate() - ((d0.getDay() + 6) % 7)); // Monday
+  const pills = [...Array(7)].map((_, i) => {
+    const d = new Date(d0); d.setDate(d0.getDate() + i); const k = isoDay(d);
+    const lbl = d.toLocaleDateString(undefined, { weekday: "short" }).slice(0, 3);
+    const full = d.toLocaleDateString(undefined, { weekday: "long" });
+    return `<li class="day${k === t ? " now" : ""}${days.has(k) ? " read" : ""}${k > t ? " later" : ""}" aria-label="${esc(full)}${days.has(k) ? ", read" : ""}"><span>${esc(lbl)}</span><b>${d.getDate()}</b><i></i></li>`;
+  }).join("");
+  const { cur, best } = streak(), did = (p.readDays || []).includes(t);
+  const msg = cur ? `${plural(cur, "day")} in a row${best > cur ? ` · best ${best}` : ""}` : "Start a streak today";
+  return `<section class="week card" aria-label="This week"><div class="week-head"><b>This week</b><span>🔥 ${msg}</span></div>
+  <ol class="days">${pills}</ol>
+  <button class="btn wide readbtn${did ? " done" : ""}" data-act="readToday" aria-pressed="${did}">${did ? `${ICON.check} Read today` : "I read today"}</button></section>`;
+}
+
+function goalCard() {
+  const g = goals().find(x => x.ring); if (!g) return "";
+  const pct = Math.min(100, Math.round(g.v / g.n * 100));
+  return `<button class="goalcard card" data-act="goto" data-to="challenges"><span class="gc-top"><b>${esc(g.name)}</b><span>${ICON.chevron}</span></span>
+  <span class="gc-num"><b>${g.v}</b> of ${g.n} books</span>
+  <span class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="${g.n}" aria-valuenow="${g.v}"><b style="width:${pct}%"></b></span></button>`;
+}
+
+function quickLinks() {
+  return `<div class="quick">${[["month", "Calendar"], ["challenges", "Challenges"], ["stats", "Stats"]].map(([k, l]) =>
+    `<button class="qtile" data-act="goto" data-to="${k}"><span>${ICON[k]}</span>${l}</button>`).join("")}</div>`;
+}
+
+function dashboard() { return `${hello()}${weekCard()}`; }
+function dashboardLower() { return `<div class="dash2">${goalCard()}${quickLinks()}</div>`; }
+
 export function shelfView() {
   const p = prof(), all = allBooks();
-  const readToday = (p.readDays || []).includes(today());
-  if (!all.length) return `${petHome()}${currentReads()}
+  if (!all.length) return `${dashboard()}${petHome()}${currentReads()}
     <div class="empty"><b>Your shelves are empty</b>Add your first book with the Library tab, or bring in your reading history from a spreadsheet.<div class="btnrow" style="justify-content:center"><button class="btn" data-act="addBook">+ Add a book</button><button class="btn soft" data-act="importCsv">Import spreadsheet</button></div></div>`;
   let pool = all.filter(owned);
   if (S.shelfOwn === "Physical") pool = pool.filter(b => b.own === "physical");
@@ -54,9 +98,8 @@ export function shelfView() {
       }).join("")
       || `<p class="empty">No ${S.shelfOwn === "All" ? "" : S.shelfOwn.toLowerCase() + " "}books on your shelves yet.</p>`;
   }
-  return `${S.q ? "" : petHome()}${alerts()}${currentReads()}
-  <div class="chips"><button class="chip ${readToday ? "on" : ""}" data-act="readToday">${readToday ? "✓ Read today" : "📖 I read today"}</button></div>
-  <div class="search" style="margin-top:8px">🔍<input id="shelfQ" type="search" placeholder="Search ${plural(all.length, "book")}, authors, tropes…" value="${esc(S.q)}" autocomplete="off"></div>
+  return `${S.q ? "" : dashboard() + alerts() + petHome() + currentReads() + dashboardLower()}
+  <div class="search" style="margin-top:16px">🔍<input id="shelfQ" type="search" placeholder="Search ${plural(all.length, "book")}, authors, tropes…" value="${esc(S.q)}" autocomplete="off"></div>
   ${q ? "" : `<div class="chips">${["All", "Physical", "Digital", "ARCs"].map(c => `<button class="chip ${S.shelfOwn === c ? "on" : ""}" data-act="shelfOwn" data-v="${c}">${c}</button>`).join("")}<button class="chip" data-act="newShelf">+ New shelf</button></div>`}
   ${body}`;
 }

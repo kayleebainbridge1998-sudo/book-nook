@@ -2,7 +2,7 @@
 
 A cosy, private reading journal that installs to the Home Screen on iPhone and Android.
 
-- **Home**: your reading bat in its little library, current reads, and books on shelves (the spine grows to fit the title)
+- **Home**: a greeting, this week's reading days with an "I read today" button and streak, your reading bat in its little library, current reads, the yearly goal, quick links, and books on shelves (the spine grows to fit the title)
 - **Library**: every book with filters, sorting and search; add by barcode, title search or typing it in
 - **TBR**: books to read next, with one tap to start reading
 - **Month**: calendar with dots for books started and finished, plus a year view
@@ -13,6 +13,10 @@ A cosy, private reading journal that installs to the Home Screen on iPhone and A
 - Cover photos from Open Library / Google Books or your own camera
 - Works offline; syncs to Supabase so nothing is lost if browser data is cleared
 - Import from Goodreads or StoryGraph exports, or any CSV
+
+## Look and feel
+
+The app follows a soft sage-and-cream design: muted greens on warm cream (deep green surfaces in dark mode), rounded cards, Alata for headings, DM Sans for everything else and Lora for book titles. All colours live as tokens at the top of `css/app.css` (light and dark sets), and the line icons for the tab bar and header are in `js/icons.js`.
 
 ## Pages
 
@@ -48,7 +52,7 @@ The bat is a rigged cut-out puppet built from the licensed illustration:
 - `tools/bat_cut_parts.py` makes the part masks; `tools/bat_export_parts.py` turns them into the images
 - `art.js` – part positions and pivots, the vector face and its **expressions**
 - `parts.js` – where each part image is drawn. **Generated** by `tools/bat_export_parts.py`; never edit by hand. Run `python3 tools/check_rig.py` after re-exporting to confirm images and positions match.
-- `wardrobe.js` – **clothing** tailored to Pip's anatomy, all in the artwork's own coordinate space. Garments are clipped to Pip's traced torso outline (no sleeves: the wings come out of the armholes); a hood or scarf back sits behind the head; scarf wraps, knots and bow ties sit in front under the chin; hats ride on the head, glasses on the face, bows on the ear, so everything moves with its body part. Add an item there and list it in `ITEMS` in `js/pet.js`.
+- `wardrobe.js` – **clothing** tailored to Pip's anatomy, all in the artwork's own coordinate space. Garments are clipped to the shirt shape in `ANATOMY.torso`, traced from the supplied shirt reference so it covers the chest and tummy and stops at the wing roots and legs (no sleeves: the wings come out of the armholes); a hood or scarf back sits behind the head; scarf wraps, knots and bow ties sit in front under the chin; hats ride on the head, glasses on the face, bows on the ear, so everything moves with its body part. Add an item there and list it in `ITEMS` in `js/pet.js`.
 - `character.js` – the animation engine: springs, breathing, flapping, blinking, looking around, ear twitches, poses (fly / sit / read / nap), props and effects
 - `clips.js` – keyframed **actions** (wave, dance, celebrate, stretch, twirl…); add a clip here to give the bat a new move
 - `brain.js` – personality: what it does in the room, what it says, and how it **reacts to app events** (`batEvent("bookFinished", { book })`)

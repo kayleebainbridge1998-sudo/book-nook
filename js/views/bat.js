@@ -62,7 +62,7 @@ export function petHome() {
   const pct = s.to ? Math.round((s.wisdom - s.from) / (s.to - s.from) * 100) : 100;
   if (!p.name && prof().toured) setTimeout(meetSheet, 300);
   return `<div class="petcard">
-   <div class="roomwrap" id="roomwrap">${roomSVG(L, { bookCols: finished.map(b => b.color || "#a99bd6").slice(-33), level: s.level, trophies: Object.keys(prof().celebrated || {}).length })}
+   <div class="roomwrap" id="roomwrap">${roomSVG(L, { bookCols: finished.map(b => b.color || "#7f9a6c").slice(-33), level: s.level, trophies: Object.keys(prof().celebrated || {}).length })}
     <div class="bubble" id="bubble" role="status" hidden></div></div>
    <div class="petinfo">
     <div class="row-between"><b class="petname">${esc(petName())}</b><button class="chip" data-act="renamePet" aria-label="Rename your bat">✏️ Rename</button></div>
@@ -140,7 +140,7 @@ function drawShop(first) {
   const p = pet(), s = petStats(), L = look(p);
   let items = ITEMS.filter(i => i.slot === shopSlot);
   if (ownedOnly) items = items.filter(i => owns(p, i));
-  const finished = allBooks().filter(b => b.status === "done").map(b => b.color || "#a99bd6").slice(-33);
+  const finished = allBooks().filter(b => b.status === "done").map(b => b.color || "#7f9a6c").slice(-33);
   const preview = `<div class="roomwrap small">${roomSVG(tryLook, { bookCols: finished, level: s.level, trophies: Object.keys(prof().celebrated || {}).length })}</div>`;
   const it = sel && ITEMS.find(i => i.id === sel);
   let action = `<p class="sub" style="text-align:center;margin:10px 0 0">Tap something to try it on.</p>`;

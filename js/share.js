@@ -15,7 +15,7 @@ function wrap(x, text, maxW, maxLines) {
 async function draw(b) {
   await document.fonts?.ready;
   const W = 1080, H = 1350, c = document.createElement("canvas"); c.width = W; c.height = H; const x = c.getContext("2d");
-  const g = x.createLinearGradient(0, 0, W * .4, H); g.addColorStop(0, "#1f1838"); g.addColorStop(1, "#5b4a9c"); x.fillStyle = g; x.fillRect(0, 0, W, H);
+  const g = x.createLinearGradient(0, 0, W * .4, H); g.addColorStop(0, "#1b2417"); g.addColorStop(1, "#5d7752"); x.fillStyle = g; x.fillRect(0, 0, W, H);
   x.fillStyle = "#ffffff"; for (let i = 0; i < 40; i++) { x.globalAlpha = .15 + (i % 5) * .1; x.beginPath(); x.arc((i * 263) % W, (i * 419) % H, 2 + (i % 3), 0, 7); x.fill(); } x.globalAlpha = 1;
   // cover
   const cw = 420, ch = 630, cx = (W - cw) / 2, cy = 110;
@@ -31,14 +31,14 @@ async function draw(b) {
   x.textAlign = "center"; x.fillStyle = "#fff";
   x.font = "600 54px Lora, Georgia, serif"; let y = cy + ch + 100;
   wrap(x, b.title, W - 160, 2).forEach(l => { x.fillText(l, W / 2, y); y += 62; });
-  x.globalAlpha = .8; x.font = "700 34px Nunito, system-ui, sans-serif"; x.fillText(b.author || "", W / 2, y); x.globalAlpha = 1; y += 70;
+  x.globalAlpha = .8; x.font = "700 34px DM Sans, system-ui, sans-serif"; x.fillText(b.author || "", W / 2, y); x.globalAlpha = 1; y += 70;
   if (b.rating) { x.font = "52px system-ui, sans-serif"; const r = +b.rating, full = Math.floor(r), part = r - full;
     const stars = "★".repeat(5), sw = x.measureText(stars).width, sx = W / 2 - sw / 2; x.textAlign = "left"; x.fillStyle = "#ffffff40"; x.fillText(stars, sx, y);
     x.save(); x.beginPath(); x.rect(sx, y - 60, sw * (full + part) / 5, 80); x.clip(); x.fillStyle = "#f2c6a0"; x.fillText(stars, sx, y); x.restore(); x.textAlign = "center"; y += 70; }
   if (b.spice != null) { x.font = "48px system-ui, sans-serif"; x.fillStyle = "#fff"; x.fillText("🌶️".repeat(Math.round(b.spice)) || "No spice", W / 2, y); y += 66; }
   if (b.review) { x.font = "italic 500 36px Lora, Georgia, serif"; x.fillStyle = "#ffffffdd"; const first = b.review.split(/(?<=[.!?])\s/)[0];
     wrap(x, `“${first.replace(/[“”"]/g, "")}”`, W - 200, 2).forEach(l => { if (y < H - 110) { x.fillText(l, W / 2, y); y += 48; } }); }
-  x.font = "700 52px Caveat, cursive"; x.fillStyle = "#ffffffcc"; x.fillText(`${ownerLabel()} Book Nook 🦇`, W / 2, H - 56);
+  x.font = "400 48px Alata, DM Sans, sans-serif"; x.fillStyle = "#ffffffcc"; x.fillText(`${ownerLabel()} Book Nook 🦇`, W / 2, H - 56);
   return c;
 }
 

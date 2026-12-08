@@ -17,6 +17,7 @@ import { syncLabel } from "./views/settings.js";
 import { authView, bindAuth, setAuthMode } from "./views/auth.js";
 import "./share.js";
 import { esc, debounce } from "./util.js";
+import { ICON } from "./icons.js";
 
 const $ = id => document.getElementById(id);
 const VIEWS = { shelf: shelfView, library: libraryView, tbr: tbrView, month: monthView, bat: challengesTab, challenges: challengesTab, stats: statsView };
@@ -38,7 +39,7 @@ function render() {
   // tabs
   const tab = S.route === "book" || S.route === "edit" ? null : S.route;
   let dot = 0; try { dot = unclaimed(); } catch { }
-  $("tabs").innerHTML = TABS.map(([k, i, l]) => `<button class="tab ${tab === k || (k === "challenges" && tab === "bat") ? "on" : ""}" data-act="goto" data-to="${k}" ${tab === k ? 'aria-current="page"' : ""}><span aria-hidden="true">${i}${k === "challenges" && dot ? '<i class="tabdot"></i>' : ""}</span>${l}</button>`).join("");
+  $("tabs").innerHTML = TABS.map(([k, i, l]) => `<button class="tab ${tab === k || (k === "challenges" && tab === "bat") ? "on" : ""}" data-act="goto" data-to="${k}" ${tab === k ? 'aria-current="page"' : ""}><span aria-hidden="true">${ICON[k] || i}${k === "challenges" && dot ? '<i class="tabdot"></i>' : ""}</span>${l}</button>`).join("");
   // screen
   let html;
   try {

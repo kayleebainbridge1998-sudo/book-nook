@@ -169,7 +169,7 @@ function shelfSVG(t, cols, L) {
     }
     out += `<rect x="18" y="${y}" width="108" height="7" rx="3" fill="${t.woodL}"/>`;
   });
-  if (!cols.length) out += `<text x="72" y="118" text-anchor="middle" font-family="Caveat,cursive" font-size="15" fill="#ffffffb0" ${no}>Your books</text><text x="72" y="134" text-anchor="middle" font-family="Caveat,cursive" font-size="15" fill="#ffffffb0" ${no}>go here!</text>`;
+  if (!cols.length) out += `<text x="72" y="118" text-anchor="middle" font-family="Alata,DM Sans,sans-serif" font-size="15" fill="#ffffffb0" ${no}>Your books</text><text x="72" y="134" text-anchor="middle" font-family="Alata,DM Sans,sans-serif" font-size="15" fill="#ffffffb0" ${no}>go here!</text>`;
   if (L.books === "rare") out += [0, 1, 2, 3, 4].map(i => `<rect x="${28 + i * 11}" y="${6 + (i % 2) * 3}" width="10" height="${28 - (i % 2) * 3}" rx="2" fill="#e0b84a" stroke-width="1.6"/><rect x="${30 + i * 11}" y="${14 + (i % 2) * 3}" width="6" height="2" fill="#a5781a" ${no}/>`).join("");
   return out;
 }
@@ -252,7 +252,7 @@ export function roomSVG(L, { bookCols = [], level = 1, trophies = 0 } = {}) {
    ${lampSVG(L.lamp === "fairy" ? "fairy" : "")}
    ${windowSVG(t)}
    <g class="cert"><rect x="176" y="24" width="48" height="36" rx="3" fill="${t.woodL}"/><rect x="181" y="29" width="38" height="26" rx="2" fill="#fdf8ee" stroke-width="1.6"/>
-    <text x="200" y="41" text-anchor="middle" font-family="Caveat,cursive" font-weight="700" font-size="11" fill="${INK}" stroke="none">Level ${level}</text>
+    <text x="200" y="41" text-anchor="middle" font-family="Alata,DM Sans,sans-serif" font-weight="700" font-size="11" fill="${INK}" stroke="none">Level ${level}</text>
     <text x="200" y="51" text-anchor="middle" font-size="7" fill="#c9a24a" stroke="none">${stars}</text></g>
    ${shelfSVG(t, bookCols, L)}${cups}
    ${rugSVG(L.rug)}${stacksSVG(L.books === "stacks")}

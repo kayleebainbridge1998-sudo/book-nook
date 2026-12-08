@@ -6,7 +6,7 @@ import { prof, S, go } from "../state.js";
 import { allBooks } from "../store.js";
 import { look, spotsFor, mood, ITEM_SPOT, petStats } from "../pet.js";
 
-let room = null, brain = null, mini = null, greeted = false, lastLookKey = "";
+let room = null, brain = null, mini = null, greeted = false, roomKey = "", miniKey = "";
 const NS = "http://www.w3.org/2000/svg";
 const petName = () => ((prof().pet || {}).name || "Pip").trim() || "Pip";
 const curLook = () => look(prof().pet || {});
@@ -36,7 +36,8 @@ export function mountCompanion() {
       room = new Character({ look: L, pose: "sit" });
       const sp = spotsFor(L).chair; room.place(sp.x, sp.y);
       brain = new RoomBrain(room, { spots: () => spotsFor(curLook()), say, ctx, visible: homeVisible });
-    } else if (key !== lastLookKey) room.setLook(L);
+    } else if (key !== roomKey) room.setLook(L);
+    roomKey = key;
     if (room.el.parentNode !== slot) slot.appendChild(room.el);
     if (!greeted) { greeted = true; greet(); }
   }
@@ -46,11 +47,11 @@ export function mountCompanion() {
     holder.hidden = !!slot;
     if (!slot) {
       if (!mini) { mini = new Character({ look: L, portrait: true }); const svg = holder.querySelector("svg"); svg.appendChild(mini.el); }
-      else if (key !== lastLookKey) mini.setLook(L);
+      else if (key !== miniKey) mini.setLook(L);
+      miniKey = key;
       mini.setBase(mood().key === "nap" ? "sleepy" : "happy");
     }
   }
-  lastLookKey = key;
 }
 
 function greet() {

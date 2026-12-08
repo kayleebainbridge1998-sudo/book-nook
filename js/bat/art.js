@@ -106,7 +106,7 @@ export const FX = {
   heart: c => `<path d="M0 10l-12-11a7 7 0 0 1 12-9a7 7 0 0 1 12 9z" fill="${c || "#f2557a"}" stroke="${INK}" stroke-width="3"/>`,
   note: () => `<path d="M-4 8a6 5 0 1 1 0 .1V-14l16-4v18a6 5 0 1 1 0 .1V-10l-12 3" fill="${INK}"/>`,
   star: c => `<path d="M0 -12l3.5 7.5 8 1-6 5.5 1.5 8-7-4-7 4 1.5-8-6-5.5 8-1z" fill="${c || "#f2c94c"}" stroke="${INK}" stroke-width="2.5"/>`,
-  z: () => `<text font-family="Caveat,cursive" font-weight="700" font-size="34" fill="#3b2c6e" stroke="#fff" stroke-width="3" paint-order="stroke">z</text>`,
+  z: () => `<text font-family="Alata,DM Sans,sans-serif" font-weight="700" font-size="34" fill="#3b2c6e" stroke="#fff" stroke-width="3" paint-order="stroke">z</text>`,
   sparkle: () => `<path d="M0 -14l3 11 11 3-11 3-3 11-3-11-11-3 11-3z" fill="#fff8c4" stroke="${INK}" stroke-width="2"/>`,
   sweat: () => `<path d="M0 -10q8 12 0 16q-8-4 0-16z" fill="#9fd9f0" stroke="${INK}" stroke-width="2.5"/>`,
   moon: () => `<path d="M6 -10a11 11 0 1 0 0 20a8 8 0 1 1 0 -20z" fill="#fdf0c4" stroke="${INK}" stroke-width="2.5"/>`,
