@@ -13,7 +13,7 @@ export const FEET = [400, 500];   // where the bat "stands" when perched
 export const FACE_FUR = { plum: "#4d5462", cocoa: "#8e7161", midnight: "#3d3849", silver: "#b2b5c4", ginger: "#d89562", lavender: "#cac1eb", mint: "#8dc7ad", rose: "#eba2b6", golden: "#dfbc5f", galaxy: "#44448a" };
 export const FUR_IDS = Object.keys(FACE_FUR);
 
-const INK = "#0d0d14", TONGUE = "#ec6a83", TONGUE_D = "#c84d66", BLUSH = "#f39bb0";
+const INK = "#0d0d14", TONGUE = "#ec6a83", BLUSH = "#f39bb0";
 const O = (w = 6) => `stroke="${INK}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round"`;
 export const EYES = { L: [311, 237], R: [440, 217] };
 
@@ -71,12 +71,13 @@ function brows(kind) {
   return `<path d="M282 186q14-14 30-13" transform="rotate(${aL} 297 180) translate(0 ${yL})" fill="none" ${O(7)}/>
    <path d="M410 164q14-12 30-8" transform="rotate(${aR} 425 160) translate(0 ${yR})" fill="none" ${O(7)}/>`;
 }
+// Pip's own tongue, cut from the illustration (tools/bat_tongue.py). It hangs out of the mouth and over
+// the chin, and is drawn above any sweater (see the layer order in character.js).
+const TONGUE_ART = `<image data-p="tongue" href="img/tongue.webp" x="353.9" y="278.3" width="92.1" height="78.3"/>`;
 const fangs = (a, b) => `<path d="M${a[0]} ${a[1]}l7 13 6-14z" fill="#fff" ${O(3)}/><path d="M${b[0]} ${b[1]}l7 13 6-14z" fill="#fff" ${O(3)}/>`;
 const MOUTHS = {
-  grin: `<path d="M334 266Q388 266 442 254Q444 300 410 316Q372 328 346 300Q336 286 334 266Z" fill="${INK}"/>${fangs([350, 266], [412, 258])}
-    <path d="M370 296Q398 280 428 290Q440 326 414 342Q398 350 388 338Q372 322 370 296Z" fill="${TONGUE}" ${O(5)}/><path d="M400 296q2 18 -2 32" stroke="${TONGUE_D}" stroke-width="4" fill="none"/>`,
-  bigGrin: `<path d="M328 258Q388 262 448 246Q452 314 410 330Q366 340 342 306Q330 288 328 258Z" fill="${INK}"/>${fangs([346, 259], [418, 250])}
-    <path d="M364 300Q398 282 434 294Q446 334 416 350Q398 358 386 344Q366 326 364 300Z" fill="${TONGUE}" ${O(5)}/><path d="M400 300q2 20 -2 36" stroke="${TONGUE_D}" stroke-width="4" fill="none"/>`,
+  grin: `<path d="M334 266Q388 266 442 254Q444 300 410 316Q372 328 346 300Q336 286 334 266Z" fill="${INK}"/>${fangs([350, 266], [412, 258])}${TONGUE_ART}`,
+  bigGrin: `<path d="M328 258Q388 262 448 246Q452 314 410 330Q366 340 342 306Q330 288 328 258Z" fill="${INK}"/>${fangs([346, 259], [418, 250])}${TONGUE_ART}`,
   smile: `<path d="M346 276Q388 304 430 268" fill="none" ${O(7)}/><path d="M408 276l6 12 6-14z" fill="#fff" ${O(3)}/>`,
   smug: `<path d="M350 282Q392 300 432 270" fill="none" ${O(7)}/><path d="M354 286q-6-4-8-12" fill="none" ${O(5)}/><path d="M412 280l6 12 6-14z" fill="#fff" ${O(3)}/>`,
   small: `<path d="M370 284Q388 294 406 282" fill="none" ${O(6)}/>`,

@@ -58,20 +58,25 @@ export class Character {
   build() {
     const L = this.look, fur = FACE_FUR[L.fur] ? L.fur : "plum";
     const W = dressLayers(L, this.uid);
-    // back → front: wings (+sleeves), body (+garment, +hood/scarf back), head (+ears, face, glasses, hat), neck front
+    // back → front: wings, body (+hood/scarf back), head (ears, fur), sweater, held prop, scarf/bow-tie front,
+    // then the face (eyes, mouth, tongue), glasses and hats. The sweater sits over the chin fur, like the
+    // supplied template, and the tongue hangs over the sweater. headFront moves with the head.
     this.el.innerHTML = `<g data-p="root"><defs>${wardrobeDefs(this.uid)}</defs><g data-p="rig">
       <g data-p="wingL"><g data-p="tuckL">${partImg(fur, "wingLTuck")}</g>${partImg(fur, "wingL")}<g data-p="wearWingL">${W.wingL}</g></g>
       <g data-p="wingR"><g data-p="tuckR">${partImg(fur, "wingRTuck")}</g>${partImg(fur, "wingR")}<g data-p="wearWingR">${W.wingR}</g></g>
-      <g data-p="body">${partImg(fur, "body")}<g data-p="wearBody">${W.body}</g><g data-p="wearBodyTop">${W.bodyTop}</g><g data-p="held"></g></g>
+      <g data-p="body">${partImg(fur, "body")}<g data-p="wearBodyTop">${W.bodyTop}</g></g>
       <g data-p="head">
         <g data-p="earL">${partImg(fur, "earL")}</g>
         <g data-p="earR">${partImg(fur, "earR")}<g data-p="wearEarR">${W.earR}</g></g>
         ${partImg(fur, "head")}
+      </g>
+      <g data-p="wearBody">${W.body}</g><g data-p="held"></g>
+      <g data-p="wearNeck">${W.neckFront}</g>
+      <g data-p="headFront">
         <g data-p="face"></g>
         <g data-p="wearFace">${W.face}</g>
         <g data-p="wearHead">${W.head}</g>
-      </g>
-      <g data-p="wearNeck">${W.neckFront}</g></g>
+      </g></g>
       <g data-p="fx"></g></g>`;
     this.$ = {};
     this.el.querySelectorAll("[data-p]").forEach(n => { this.$[n.dataset.p] = n; });
@@ -220,7 +225,8 @@ export class Character {
     const tuck = a => Math.max(0, Math.min(1, (30 - Math.abs(a)) / 12)).toFixed(2);
     $.tuckL.setAttribute("opacity", tuck(p.wingL)); $.tuckR.setAttribute("opacity", tuck(p.wingR));
     const [nx, ny] = PIVOT.neck;
-    $.head.setAttribute("transform", `translate(0 ${p.headY}) rotate(${p.head} ${nx} ${ny})`);
+    const headT = `translate(0 ${p.headY}) rotate(${p.head} ${nx} ${ny})`;
+    $.head.setAttribute("transform", headT); $.headFront.setAttribute("transform", headT);
     $.earL.setAttribute("transform", `rotate(${p.earL} ${PIVOT.earL[0]} ${PIVOT.earL[1]})`);
     $.earR.setAttribute("transform", `rotate(${p.earR} ${PIVOT.earR[0]} ${PIVOT.earR[1]})`);
     ["L", "R"].forEach((s, i) => {
