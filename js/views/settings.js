@@ -1,6 +1,6 @@
 // Settings sheet: name, theme, rating categories, shelves, import/backup, account.
 import { esc, plural } from "../util.js";
-import { allBooks, saveMany, sync, syncState, pendingCount, exportAll, sb } from "../store.js";
+import { allBooks, saveMany, sync, syncState, pendingCount, exportAll, sb, wipeLocal } from "../store.js";
 import { S, prof, setProf, ownerLabel, go } from "../state.js";
 import { on, sheet, closeSheet, toast, acts } from "../ui.js";
 import { CATS } from "../consts.js";
@@ -56,7 +56,18 @@ on("delShelf", el => {
 on("syncNow", async () => { toast("Syncing…"); await sync(); toast(syncLabel()[0], 4000); if (document.querySelector(".sheet") && syncState.error) acts.syncInfo(); });
 on("signOut", () => sheet(`<div class="big-q">Sign out?</div><p class="sub" style="text-align:center">${pendingCount() ? `You have ${plural(pendingCount(), "change")} that haven't synced yet. Connect to the internet first so nothing is lost.` : "Your books are safely saved to your account."}</p>
   <div class="btnrow"><button class="btn soft" style="flex:1" data-act="closeSheet">Stay signed in</button><button class="btn" style="flex:1" data-act="signOutYes">Sign out</button></div>`));
-on("signOutYes", async () => { closeSheet(); await sb.auth.signOut(); });
+on("signOutYes", async el => {
+  // Upload anything still waiting, then remove this account's library from the device.
+  if (pendingCount() && !el.dataset.force) {
+    el.disabled = true; el.textContent = "Saving…";
+    await sync();
+    if (pendingCount()) return sheet(`<div class="big-q">Changes not uploaded</div><p class="sub" style="text-align:center">${plural(pendingCount(), "change")} couldn't be uploaded. If you sign out now, ${pendingCount() === 1 ? "it" : "they"} will be lost from this device.</p>
+  <div class="btnrow"><button class="btn soft" style="flex:1" data-act="closeSheet">Stay signed in</button><button class="btn" style="flex:1" data-act="signOutYes" data-force="1">Sign out anyway</button></div>`);
+  }
+  closeSheet(); const id = S.user?.id;
+  await sb.auth.signOut();
+  if (id) await wipeLocal(id);
+});
 
 /* ---------- backup ---------- */
 function download(name, text, type) {
@@ -67,7 +78,10 @@ on("backup", () => { download(`book-nook-${new Date().toISOString().slice(0, 10)
 on("restore", () => pickFile(".json,application/json", async text => {
   try {
     const j = JSON.parse(text); if (!Array.isArray(j.books)) throw 0;
-    const have = new Set(allBooks().map(b => b.id)); const fresh = j.books.filter(b => b.id && !have.has(b.id));
+    const have = new Set(allBooks().map(b => b.id)), isId = v => typeof v === "string" && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(v);
+    // Only well-formed books: a bad id would make every later upload fail, and colours go into the page as styles.
+    const fresh = j.books.filter(b => b && typeof b === "object" && isId(b.id) && !have.has(b.id) && typeof (b.title ?? "") === "string")
+      .map(b => { const c = { ...b }; delete c.deleted; if (c.color && !/^#[0-9a-f]{3,8}$/i.test(c.color)) delete c.color; return c; });
     sheet(`<div class="big-q">Restore</div><p class="sub" style="text-align:center">This copy has ${plural(j.books.length, "book")}. ${fresh.length ? `${plural(fresh.length, "book")} ${fresh.length === 1 ? "isn't" : "aren't"} in your library yet.` : "They're all already in your library."}</p>
     ${fresh.length ? `<button class="btn wide" data-act="restoreYes">Add ${plural(fresh.length, "book")}</button>` : `<button class="btn wide" data-act="closeSheet">OK</button>`}`);
     restoreList = fresh;
@@ -88,16 +102,18 @@ on("importCsv", () => {
 });
 on("csvTemplate", () => download("book-nook-template.csv", TEMPLATE, "text/csv"));
 on("chooseCsv", () => pickFile(".csv,text/csv", text => {
-  const { books, kind } = rowsToBooks(parseCSV(text));
+  const { books, kind, dayFirst } = rowsToBooks(parseCSV(text));
   if (!books.length) return sheet(`<div class="big-q">No books found</div><p class="sub" style="text-align:center">That file doesn't have a Title column we recognise. Try the template.</p><button class="btn wide" data-act="importCsv">Back</button>`);
   const key = b => (b.title + "|" + (b.author || "").split(",")[0]).toLowerCase().replace(/[^a-z0-9|]/g, "");
   const have = new Set(allBooks().map(key));
-  pending = books.filter(b => !have.has(key(b)));
+  // Skip books already in the library, and repeats within the file itself.
+  pending = books.filter(b => { const k = key(b); if (have.has(k)) return false; have.add(k); return true; });
   const by = s => pending.filter(b => b.status === s).length;
   sheet(`<div class="big-q">Ready to import</div>
-  <p class="sub" style="text-align:center">Found ${plural(books.length, "book")} in your ${kind} file${books.length - pending.length ? `. ${plural(books.length - pending.length, "book")} ${books.length - pending.length === 1 ? "is" : "are"} already in your library and will be skipped` : ""}.</p>
+  <p class="sub" style="text-align:center">Found ${plural(books.length, "book")} in your ${kind} file${books.length - pending.length ? `. ${plural(books.length - pending.length, "book")} ${books.length - pending.length === 1 ? "is" : "are"} already in your library or repeated in the file, and will be skipped` : ""}.</p>
   <div class="tiles"><div><b>${by("done")}</b><small>read</small></div><div><b>${by("tbr")}</b><small>to read (TBR)</small></div><div><b>${by("reading")}</b><small>reading now</small></div><div><b>${by("dnf") + by("library")}</b><small>other</small></div></div>
-  <p class="sub" style="margin-top:10px">Kindle and audiobooks are marked as digital copies, everything else as physical. You can change any of them afterwards.</p>
+  <p class="sub" style="margin-top:10px">Dates like 03/04/2024 are read as ${dayFirst ? "day/month/year (3 April)" : "month/day/year (March 4)"}.</p>
+  <p class="sub" style="margin-top:6px">Kindle and audiobooks are marked as digital copies, everything else as physical. You can change any of them afterwards.</p>
   ${pending.length ? `<button class="btn wide" style="margin-top:8px" data-act="importYes">Import ${plural(pending.length, "book")}</button>` : `<button class="btn wide" data-act="closeSheet">OK</button>`}`);
 }));
 on("importYes", async el => {

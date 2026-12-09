@@ -1,5 +1,5 @@
 // Offline support: keeps the app's own files on the phone so Book Nook opens without internet.
-const VERSION = "booknook-v15";
+const VERSION = "booknook-v16";
 const SHELL = [
   "./", "./index.html", "./welcome.html", "./manifest.webmanifest", "./css/app.css",
   "./vendor/supabase.js", "./js/app.js", "./js/config.js", "./js/util.js", "./js/store.js", "./js/state.js", "./js/ui.js",

@@ -12,18 +12,21 @@ import { eventsByDay } from "./month.js";
 import { ICON } from "../icons.js";
 
 function alerts() {
-  const t = today(), out = [];
+  const t = today(), out = [], arcs = [];
   allBooks().forEach(b => {
     if (isArcPending(b) && b.arc?.due) {
       const d = daysBetween(t, b.arc.due);
-      if (d <= 7) out.push(`<button class="alert" data-act="book" data-id="${b.id}"><span style="font-size:1.4rem">⏰</span><span><b>${esc(b.title)}</b>ARC review ${d < 0 ? "is overdue" : d === 0 ? "is due today" : "due in " + plural(d, "day")}</span></button>`);
+      if (d <= 7) arcs.push([d, `<button class="alert" data-act="book" data-id="${b.id}"><span style="font-size:1.4rem">⏰</span><span><b>${esc(b.title)}</b>ARC review ${d < 0 ? "is overdue" : d === 0 ? "is due today" : "due in " + plural(d, "day")}</span></button>`]);
     }
     if (b.status === "wishlist" && b.release) {
       const d = daysBetween(t, b.release);
       if (d >= 0 && d <= 7) out.push(`<button class="alert" data-act="book" data-id="${b.id}"><span style="font-size:1.4rem">🎁</span><span><b>${esc(b.title)}</b>${d === 0 ? "comes out today!" : "comes out in " + plural(d, "day")}</span></button>`);
     }
   });
-  return out.join("");
+  // Show the 3 most urgent ARC reviews; the rest are one tap away in the Library.
+  arcs.sort((a, b) => a[0] - b[0]);
+  const more = arcs.length > 3 ? `<button class="alert" data-act="libFilter" data-k="own" data-v="arc"><span style="font-size:1.4rem">📦</span><span><b>${plural(arcs.length - 3, "more ARC review")} due</b>See all your ARCs</span></button>` : "";
+  return arcs.slice(0, 3).map(a => a[1]).join("") + more + out.join("");
 }
 
 
@@ -57,7 +60,7 @@ function goalCard() {
   const pct = Math.min(100, Math.round(g.v / g.n * 100));
   return `<button class="goalcard card" data-act="goto" data-to="challenges"><span class="gc-top"><b>${esc(g.name)}</b><span>${ICON.chevron}</span></span>
   <span class="gc-num"><b>${g.v}</b> of ${g.n} books</span>
-  <span class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="${g.n}" aria-valuenow="${g.v}"><b style="width:${pct}%"></b></span></button>`;
+  <span class="bar" role="progressbar" aria-label="${esc(g.name)} progress" aria-valuemin="0" aria-valuemax="${g.n}" aria-valuenow="${g.v}"><b style="width:${pct}%"></b></span></button>`;
 }
 
 function quickLinks() {
@@ -120,7 +123,7 @@ on("shelfOwn", el => { S.shelfOwn = el.dataset.v; rerender(); });
 on("readToday", () => {
   const p = prof(), d = today(); const days = new Set(p.readDays || []);
   days.has(d) ? days.delete(d) : days.add(d);
-  setProf({ readDays: [...days].sort().slice(-800) }); toast(days.has(d) ? "Logged! 🔥 Keep the streak going" : "Removed today's check-in");
+  setProf({ readDays: [...days].sort() }); toast(days.has(d) ? "Logged! 🔥 Keep the streak going" : "Removed today's check-in");
   if (days.has(d)) batEvent("readToday");
 });
 on("libFilter", el => { Object.assign(S.lib, { status: "All", genre: "", format: "", own: "", trope: "", shelf: "", q: "" }); S.lib[el.dataset.k] = el.dataset.v; go("library"); });
