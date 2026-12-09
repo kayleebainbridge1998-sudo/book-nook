@@ -1,0 +1,129 @@
+// Book Nook regression checks. Run from the repository root:  node tests/regression.mjs
+// Needs Node 18+ and Playwright (npm i -D playwright && npx playwright install chromium).
+// Uses a stand-in backend in memory and made-up data; it never contacts the real Supabase project.
+import { serve, launch, device, sleep, seed, idbBook, blocked } from "./harness.mjs";
+import { makeDb } from "./db.mjs";
+import { makeFixture } from "./fixture.mjs";
+const results = [];
+const check = (name, ok, detail = "") => { results.push(ok); console.log(`${ok ? "PASS" : "FAIL"}  ${name}${detail ? "  (" + detail + ")" : ""}`); };
+const { srv, base } = await serve();
+const browser = await launch();
+const ROOT = new URL("../", import.meta.url).href;
+
+/* ---------- 1. spreadsheet dates and import (pure functions) ---------- */
+{
+  const { parseCSV, rowsToBooks } = await import(ROOT + "js/csv.js");
+  const end = (csv) => rowsToBooks(parseCSV(csv)).books.map(b => b.end);
+  check("CSV: Goodreads yyyy/mm/dd date", end("Title,Exclusive Shelf,Date Read\nA,read,2024/05/03\n")[0] === "2024-05-03");
+  check("CSV: UK date 25/12/2024", end("Title,Status,Date Read\nA,read,25/12/2024\nB,read,03/04/2024\n").join() === "2024-12-25,2024-04-03", "a day over 12 makes the whole file day-first");
+  check("CSV: US date 12/25/2024", end("Title,Status,Date Read\nA,read,12/25/2024\nB,read,03/04/2024\n").join() === "2024-12-25,2024-03-04");
+  check("CSV: invalid date is dropped, not stored", end("Title,Status,Date Read\nA,read,2024/13/45\n")[0] === null);
+  check("CSV: written-out date keeps its day", end('Title,Status,Date Read\nA,read,"June 15, 2024"\nB,read,"Jan 1, 2025"\n').join() === "2024-06-15,2025-01-01", `TZ=${Intl.DateTimeFormat().resolvedOptions().timeZone}`);
+  check("CSV: rating 0 means unrated", rowsToBooks(parseCSV("Title,My Rating\nZ,0\n")).books[0].rating === null);
+}
+
+/* ---------- shared fixture ---------- */
+const db = makeDb();
+const uid = "11111111-1111-4111-8111-111111111111", email = "tester@example.test";
+const session = { access_token: "x", user: { id: uid, email, user_metadata: {} } };
+const rated = "22222222-2222-4222-8222-222222222222";
+const fx = makeFixture({ n: 60, events: 3000 });
+fx.books.push({ id: rated, title: "Rated Book", author: "A. Writer", status: "reading", own: "physical", format: "Paperback", genre: "Fantasy", pages: 320, moods: ["dark"], pace: "Fast", tropes: ["fae"], shelves: [], cats: { Plot: 4.5 }, quotes: ["Q one", "Q two"], rating: 4.5, spice: 5, review: "Existing review", summary: "Existing summary", favChar: "Mara", start: "2026-01-01", addedAt: "2026-01-01T10:00:00.000Z" });
+seed(db, uid, email, fx);
+
+/* ---------- 2. sign-in ---------- */
+{
+  const { ctx, page } = await device(browser, db, base);
+  await page.goto(base); await page.waitForSelector("#authForm");
+  await page.fill("#a-email", email); await page.fill("#a-pass", "wrong"); await page.click("#authForm button"); await page.waitForSelector(".err");
+  check("Sign-in: friendly error for a wrong password", (await page.textContent(".err")).includes("don't match"));
+  check("Sign-in: email kept after an error", (await page.inputValue("#a-email")) === email);
+  await page.fill("#a-email", email); await page.fill("#a-pass", "test-password-123"); await page.click("#authForm button");
+  await page.waitForFunction(() => document.body.innerText.includes("Rated Book"), null, { timeout: 15000 });
+  check("Sign-in: library downloads", true);
+
+  /* ---------- 3. rating form ---------- */
+  await page.evaluate(id => location.hash = "book/" + id, rated); await page.click('[data-act="edit"]'); await page.waitForSelector("#e-rating");
+  check("Rating form: saved details show as closed groups", await page.evaluate(() => !document.getElementById("rvGroups").hidden && [...document.querySelectorAll("details.rvg")].every(d => !d.open)));
+  await page.focus("#e-rating"); await page.keyboard.press("ArrowLeft"); await page.keyboard.press("ArrowLeft");
+  await page.click('details[data-g="mood"] > summary'); await page.click('#paceSeg [data-v="Slow"]'); await page.click('details[data-g="mood"] > summary');
+  await page.click('details[data-g="tropes"] > summary'); await page.fill("#e-tropeQ", "brand new trope"); await page.press("#e-tropeQ", "Enter");
+  await page.click('details[data-g="notes"] > summary'); await page.fill("#e-review", "Edited review"); await page.click('details[data-g="notes"] > summary');
+  await page.click('[data-act="saveEdit"]'); await sleep(500);
+  const b = await idbBook(page, uid, rated);
+  const want = { rating: 4, spice: 5, pace: "Slow", moods: ["dark"], tropes: ["fae", "brand new trope"], review: "Edited review", summary: "Existing summary", favChar: "Mara", quotes: ["Q one", "Q two"], cats: { Plot: 4.5 } };
+  const bad = Object.entries(want).filter(([k, v]) => JSON.stringify(b[k]) !== JSON.stringify(v)).map(([k]) => k);
+  check("Rating form: every field kept after collapse and save", bad.length === 0, bad.join(", "));
+
+  /* ---------- 4. finish & review ---------- */
+  await page.click('[data-act="finish"]'); await page.waitForSelector("#fin-st");
+  check("Finish: starts from the book's rating and spice", (await page.inputValue("#fin-st")) === "4" && (await page.getAttribute("#fin-sp", "data-set")) === "1" && (await page.inputValue("#fin-sp")) === "5");
+  await page.click('[data-act="saveFinish"]'); await sleep(500);
+  const f = await idbBook(page, uid, rated);
+  check("Finish: saving without changes keeps rating and spice", f.rating === 4 && f.spice === 5 && f.status === "done", `rating ${f.rating}, spice ${f.spice}`);
+  await page.evaluate(id => location.hash = "book/" + id, fx.books.find(x => x.status === "reading").id); await page.click('[data-act="finish"]'); await page.waitForSelector("#fin-st");
+  await page.click('[data-act="saveFinish"]'); await sleep(400);
+  const u = await idbBook(page, uid, fx.books.find(x => x.status === "reading").id);
+  check("Finish: rating stays optional", u.rating == null && u.spice == null, `rating ${u.rating}, spice ${u.spice}`);
+
+  /* ---------- 5. check-in history ---------- */
+  const before = db.profiles.get(uid).data.readDays.length;
+  await page.evaluate(() => location.hash = "shelf"); await sleep(400);
+  await page.evaluate(() => document.querySelector('[data-act="readToday"]').click()); await sleep(200);
+  await page.evaluate(() => document.querySelector('[data-act="readToday"]').click()); await sleep(2500);
+  check("Check-ins: history over 800 days is kept", db.profiles.get(uid).data.readDays.length === before, `${before} → ${db.profiles.get(uid).data.readDays.length}`);
+
+  /* ---------- 6. import duplicates ---------- */
+  await page.evaluate(() => location.hash = "library"); await sleep(300);
+  await page.evaluate(() => document.querySelector('[data-act="importCsv"]').click());
+  const [chooser] = await Promise.all([page.waitForEvent("filechooser"), page.evaluate(() => document.querySelector('[data-act="chooseCsv"]').click())]);
+  await chooser.setFiles({ name: "x.csv", mimeType: "text/csv", buffer: Buffer.from("Title,Author\nDup One,X\nDup One,X\nNew Two,Y\n") });
+  await page.waitForSelector('[data-act="importYes"]');
+  check("Import: repeats inside one file are skipped", (await page.textContent('[data-act="importYes"]')).includes("2 books"));
+  await page.evaluate(() => document.querySelector('[data-act="closeSheet"], .scrim')?.click());
+
+  /* ---------- 7. sign-out ---------- */
+  await sleep(2000);
+  await page.evaluate(() => document.querySelector('[data-act="settings"]').click()); await page.click('[data-act="signOut"]'); await page.click('[data-act="signOutYes"]');
+  await page.waitForSelector("#authForm"); await sleep(500);
+  const dbs = await page.evaluate(async () => (await indexedDB.databases()).map(d => d.name));
+  check("Sign-out: library removed from the device", !dbs.includes("booknook_" + uid), JSON.stringify(dbs));
+  await ctx.close();
+}
+
+/* ---------- 8. two devices ---------- */
+{
+  const A = await device(browser, db, base, { session }), B = await device(browser, db, base, { session });
+  for (const d of [A, B]) { await d.page.goto(base + "#library"); await d.page.waitForFunction(() => document.body.innerText.includes("Rated Book")); }
+  await sleep(1500);
+  const ids = fx.books.slice(0, 3).map(b => b.id);
+  const edit = async (p, id, title) => { await p.evaluate(id => location.hash = "book/" + id, id); await p.waitForSelector('[data-act="edit"]'); await p.click('[data-act="edit"]'); await p.fill("#e-title", title); await p.click('[data-act="saveEdit"]'); await p.waitForSelector('.screen [data-act="edit"]'); };
+  const syncNow = async p => { await p.evaluate(() => dispatchEvent(new Event("online"))); await sleep(1500); };
+  // A goes offline and edits "10 minutes ago"; B edits and syncs; A reconnects.
+  await A.ctx.setOffline(true);
+  await A.page.evaluate(() => { window.__clockOffset = -10 * 60e3; });
+  await edit(A.page, ids[0], "Edited offline on A");
+  await A.page.evaluate(() => document.querySelector('[data-act="settings"]').click()); await A.page.fill("#s-name", "Name from A"); await A.page.click('[data-act="saveSettings"]');
+  await A.page.evaluate(() => { window.__clockOffset = 0; }); await sleep(2000);
+  await edit(B.page, ids[1], "Edited on B");
+  await B.page.evaluate(() => location.hash = "shelf"); await sleep(300); await B.page.evaluate(() => document.querySelector('[data-act="newShelf"]').click()); await B.page.fill("#ns", "Shelf from B"); await B.page.click('[data-act="saveShelf"]');
+  await sleep(2500); await syncNow(B.page);
+  await A.ctx.setOffline(false); await syncNow(A.page); await sleep(1000); await syncNow(B.page);
+  check("Sync: an edit made offline earlier reaches the other device", (await idbBook(B.page, uid, ids[0]))?.title === "Edited offline on A");
+  check("Sync: the other device's later edit arrives", (await idbBook(A.page, uid, ids[1]))?.title === "Edited on B");
+  const p = db.profiles.get(uid).data;
+  check("Sync: settings from both devices are kept", p.name === "Name from A" && (p.customShelves || []).includes("Shelf from B"), `name ${p.name}, shelves ${JSON.stringify(p.customShelves)}`);
+  // failed upload, then retry: one row per book
+  db.failNext = 1000; await edit(A.page, ids[2], "Retry me"); await sleep(2500);
+  check("Sync: a failed upload shows the warning", await A.page.isVisible("#syncBadge"));
+  db.failNext = 0; await syncNow(A.page);
+  check("Sync: retry uploads once, no duplicates", db.books.get(ids[2]).data.title === "Retry me" && [...db.books.values()].filter(r => r.id === ids[2]).length === 1);
+  for (const d of [A, B]) if (d.page.errors.length) check("No page errors", false, d.page.errors[0]);
+  await A.ctx.close(); await B.ctx.close();
+}
+
+check("Nothing reached the real Supabase project", !blocked.some(u => u.includes("supabase.co")));
+await browser.close(); srv.close();
+const failed = results.filter(r => !r).length;
+console.log(`\n${results.length - failed} passed, ${failed} failed`);
+process.exit(failed ? 1 : 0);

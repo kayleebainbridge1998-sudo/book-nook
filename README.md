@@ -44,6 +44,12 @@ No build step: it's plain HTML, CSS and JavaScript modules. To try it locally ru
 The app caches its files for offline use. After changing any file, bump `VERSION` in `sw.js`
 so phones pick up the new version (it applies the next time the app is opened).
 
+## Tests
+
+`node tests/regression.mjs` runs the app in a headless browser against a stand-in backend with made-up data
+(it never contacts the live Supabase project). Needs Playwright once: `npm i -D playwright && npx playwright install chromium`.
+See `tests/README.md`.
+
 ## The bat (js/bat/)
 
 The bat is a rigged cut-out puppet built from the licensed illustration:

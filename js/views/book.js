@@ -8,7 +8,7 @@ import { findCovers, coverColor, bakeCover } from "../lookup.js";
 import { statusPill } from "./common.js";
 import { bookWisdom, bookBeams } from "../pet.js";
 import { batEvent } from "../bat/brain.js";
-import { reviewSection, bindReviewForm, summarize as rvSummarize } from "./review-form.js";
+import { reviewSection, bindReviewForm, summarize as rvSummarize, starPicker, spicePicker, bindStars, readStar, readSpice } from "./review-form.js";
 
 const num = v => (+v).toFixed(2).replace(/\.?0+$/, "");
 
@@ -212,16 +212,14 @@ export function finishSheet(id) {
   const b = getBook(id); if (!b) return;
   sheet(`<div class="big-q">Finished ${esc(b.title)}!</div>
   <p class="sub" style="text-align:center">The end date is set to today. It moves off Current reads and onto your calendar.</p>
-  <div class="field"><label for="fin-st">Overall rating · <span id="fin-stv">4</span></label><div id="fin-stars">${stars(4)}</div><input type="range" id="fin-st" min="0" max="5" step="0.25" value="4"></div>
-  <div class="field"><label for="fin-sp">Spice · <span id="fin-spn">0/5</span></label><div id="fin-spv">${chillies(0)}</div><input type="range" id="fin-sp" min="0" max="5" step="1" value="0"></div>
+  ${starPicker("fin-st", "Overall rating (optional)", b.rating ?? "", true)}
+  <div class="rvb" style="padding:0">${spicePicker("fin-sp", "Spice (optional)", b.spice ?? "")}</div>
   ${timeFields(b.time, b.start)}
   <div class="field"><label for="fin-rev">Quick review</label><textarea id="fin-rev" rows="3" placeholder="What did you think?">${esc(b.review || "")}</textarea></div>
   <button class="btn wide" style="margin-top:14px" data-act="saveFinish" data-id="${id}">Save review</button>
   <p class="sub" style="margin-top:8px;text-align:center">Add mood, tropes, quotes and category ratings any time with ✏️ Edit.</p>
   <button class="btn soft wide" data-act="dnfSheet" data-id="${id}">I stopped reading it (DNF)</button>`);
-  const st = document.getElementById("fin-st"), sp = document.getElementById("fin-sp");
-  st.oninput = () => { document.getElementById("fin-stv").textContent = num(st.value); document.getElementById("fin-stars").innerHTML = stars(+st.value); };
-  sp.oninput = () => { document.getElementById("fin-spn").textContent = sp.value + "/5"; document.getElementById("fin-spv").innerHTML = chillies(+sp.value); };
+  bindStars(document.getElementById("layer"));
   wireTime();
 }
 on("finish", el => finishSheet(el.dataset.id));
@@ -231,12 +229,13 @@ on("saveFinish", async el => {
   if (b.status === "tbr") b.fromTbr = true;
   b.status = "done"; b.end = today(); b.time = t || b.time || null;
   if (b.time && b.time.mode === "exact") { b.start = b.time.s.slice(0, 10); b.end = b.time.e.slice(0, 10); }
-  b.rating = +document.getElementById("fin-st").value; b.spice = +document.getElementById("fin-sp").value;
+  // Both are optional: whatever the stars and chillies show is saved, starting from the book's own values.
+  b.rating = readStar("fin-st"); b.spice = readSpice("fin-sp");
   const r = document.getElementById("fin-rev").value.trim(); if (r) b.review = r;
   await saveBook(b); closeSheet();
   const name = ((prof().pet || {}).name || "Your bat");
   toast(`🦇 ${name} learned so much from ${b.title}! +${bookWisdom(b)} wisdom, +${bookBeams(b) + (b.review ? 5 : 0)} 🌙`, 4200);
-  bats(b.spice >= 5 ? { emoji: "🍆" } : {});
+  bats(b.spice != null && b.spice >= 5 ? { emoji: "🍆" } : {});
   batEvent("bookFinished", { book: b });
 });
 on("dnfSheet", el => {

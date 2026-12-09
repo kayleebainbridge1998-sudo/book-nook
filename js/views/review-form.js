@@ -16,7 +16,7 @@ let tropePool = [];
 /* ---------- controls ---------- */
 /** Star rating, 0–5 in quarter steps. A real range input (keyboard + screen readers) sits under the
  *  stars; tapping or sliding across the stars sets the nearest quarter. data-set="0" means "not rated". */
-function starPicker(id, label, v, big) {
+export function starPicker(id, label, v, big) {
   const set = isSet(v), val = set ? +v : 0;
   return `<div class="srate${big ? " big" : ""}">
    <span class="sname" id="${id}-l">${esc(label)}</span>
@@ -29,7 +29,7 @@ function starPicker(id, label, v, big) {
   </div>`;
 }
 /** Spice, whole numbers 0–5 (0 = "no spice", which is different from not rated). Tap again to clear. */
-function spicePicker(id, label, v) {
+export function spicePicker(id, label, v) {
   const set = isSet(v), n = set ? +v : -1;
   return `<div class="srate spice">
    <span class="sname" id="${id}-l">${esc(label)}</span>
@@ -90,8 +90,8 @@ function setSpice(id, n) {
   });
   summarize();
 }
-function readSpice(id) { const h = document.getElementById(id); return h && h.dataset.set === "1" ? +h.value : null; }
-function readStar(id) { const r = document.getElementById(id); return r && r.dataset.set === "1" ? +r.value : null; }
+export function readSpice(id) { const h = document.getElementById(id); return h && h.dataset.set === "1" ? +h.value : null; }
+export function readStar(id) { const r = document.getElementById(id); return r && r.dataset.set === "1" ? +r.value : null; }
 
 function renderTropes() {
   const sel = S.draft.tropes || [];
@@ -130,10 +130,9 @@ export function summarize() {
   document.getElementById("rvCount").textContent = n ? `${n} added` : "";
 }
 
-export function bindReviewForm() {
-  if (!document.getElementById("rvGroups")) return;
-  // stars: tap or slide across them (pointer), arrows/Home/End on the focused input (keyboard)
-  document.querySelectorAll(".sstars").forEach(box => {
+/** Stars: tap or slide across them (pointer), arrows/Home/End on the focused input (keyboard). */
+export function bindStars(root = document) {
+  root.querySelectorAll(".sstars").forEach(box => {
     const input = box.querySelector("input");
     const at = e => { const r = box.querySelector(".rate").getBoundingClientRect(); return Math.max(.25, Math.ceil(Math.min(1, Math.max(0, (e.clientX - r.left) / r.width)) * 20) / 4); };
     let down = false;
@@ -143,6 +142,10 @@ export function bindReviewForm() {
     input.addEventListener("input", () => setRating(input, +input.value));
     input.addEventListener("keydown", e => { if (e.key === "Delete" || e.key === "Backspace") { e.preventDefault(); setRating(input, null); } });
   });
+}
+export function bindReviewForm() {
+  if (!document.getElementById("rvGroups")) return;
+  bindStars();
   document.getElementById("rvGroups").addEventListener("input", summarize);
   const q = document.getElementById("e-tropeQ");
   q.addEventListener("input", renderTropes);
