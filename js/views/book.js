@@ -3,11 +3,12 @@ import { esc, fmtDay, fmtDT, fmtTime, dur, today, uuid, isoDay, colorFor } from 
 import { getBook, saveBook, deleteBook, uploadCover, allBooks } from "../store.js";
 import { S, rerender, go, prof, setProf } from "../state.js";
 import { on, sheet, closeSheet, toast, stars, chillies, coverHTML, coverImg, bats, bookColor } from "../ui.js";
-import { CATS, GENRES, FORMATS, OWN, MOODS, PACES, TROPES, ARC_SOURCES, STATUS } from "../consts.js";
+import { CATS, GENRES, FORMATS, OWN, TROPES, ARC_SOURCES, STATUS } from "../consts.js";
 import { findCovers, coverColor, bakeCover } from "../lookup.js";
 import { statusPill } from "./common.js";
 import { bookWisdom, bookBeams } from "../pet.js";
 import { batEvent } from "../bat/brain.js";
+import { reviewSection, bindReviewForm, summarize as rvSummarize } from "./review-form.js";
 
 const num = v => (+v).toFixed(2).replace(/\.?0+$/, "");
 
@@ -74,7 +75,9 @@ export function editView() {
   const d = S.draft; if (!d) return `<p class="empty">Nothing to edit.</p>`;
   const isNew = !getBook(d.id);
   const genres = [...new Set([...GENRES, ...allBooks().map(b => b.genre).filter(Boolean), d.genre].filter(Boolean))];
-  const allTropes = [...new Set([...TROPES, ...allBooks().flatMap(b => b.tropes || []), ...(d.tropes || [])])];
+  // trope suggestions: the ones used most in this library first, then the built-in list
+  const used = new Map(); allBooks().forEach(b => (b.tropes || []).forEach(t => used.set(t, (used.get(t) || 0) + 1)));
+  const allTropes = [...new Set([...[...used.keys()].sort((x, y) => used.get(y) - used.get(x)), ...TROPES, ...(d.tropes || [])])];
   const shelves = prof().customShelves || [];
   const a = d.arc || {};
   const chipSet = (k, list, sel) => list.map(x => `<button type="button" class="chip ${sel.includes(x) ? "on" : ""}" data-act="dchip" data-k="${k}" data-v="${esc(x)}">${esc(x)}</button>`).join("");
@@ -110,39 +113,14 @@ export function editView() {
    ${sw("datesUnknown", "Dates unknown, but finished")}
    ${timeFields(d.time)}</div>
 
-  <div class="edit-section"><h3>Ratings</h3>
-   ${slider("e-rating", "Overall", d.rating ?? "", 0.25, false)}
-   ${slider("e-spice", "Spice", d.spice ?? "", 1, true)}
-   <details style="margin-top:10px"><summary class="lbl" style="cursor:pointer;padding:6px 0">Rate each part (plot, writing, characters…)</summary>
-    ${CATS.map(c => slider("e-cat-" + c.replace(/\s/g, "_"), c, d.cats?.[c] ?? "", c === "Spice" ? 1 : 0.25, c === "Spice")).join("")}
-    <p class="sub" style="margin-top:8px">Hide categories you don't use from any book's page with 👁, or in Settings.</p></details></div>
-
-  <div class="edit-section"><h3>Mood & pace</h3><div class="chips wrap" id="moods">${chipSet("moods", MOODS, d.moods || [])}</div>
-   <div class="seg" id="paceSeg">${PACES.map(p => `<button type="button" class="${d.pace === p ? "on" : ""}" data-act="dPace" data-v="${p}">${p}</button>`).join("")}</div></div>
-  <div class="edit-section"><h3>Tropes</h3><div class="chips wrap" id="tropes">${chipSet("tropes", allTropes, d.tropes || [])}</div>
-   <div class="field" style="grid-template-columns:1fr auto;align-items:end"><input id="e-tropeNew" placeholder="Add your own trope" aria-label="New trope"><button type="button" class="btn sm" data-act="addTrope">Add</button></div></div>
-  <div class="edit-section"><h3>Your thoughts</h3>
-   <div class="field"><label for="e-review">Review</label><textarea id="e-review" rows="5" placeholder="What did you think?">${esc(d.review || "")}</textarea></div>
-   <div class="field"><label for="e-summary">Summary</label><textarea id="e-summary" rows="3">${esc(d.summary || "")}</textarea></div>
-   <div class="field"><label for="e-favChar">Favourite character</label><input id="e-favChar" value="${esc(d.favChar || "")}"></div>
-   <div class="field"><label for="e-quotes">Favourite quotes (leave an empty line between quotes)</label><textarea id="e-quotes" rows="4">${esc((d.quotes || []).join("\n\n"))}</textarea></div></div>
+  ${reviewSection(d, allTropes)}
   <div class="edit-section"><h3>Shelves</h3>${sw("favourite", "💜 Favourite")}
    ${shelves.length ? `<div class="chips wrap" id="shelves">${chipSet("shelves", shelves, d.shelves || [])}</div>` : `<p class="sub">Make your own shelves (Signed copies, Book club…) from the Home tab.</p>`}</div>
   <div class="savebar"><button class="btn" style="flex:1" data-act="saveEdit">${isNew ? "Save book" : "Save changes"}</button></div>
   ${isNew ? "" : `<button class="btn danger wide" style="margin-top:6px" data-act="delBook" data-id="${d.id}">Delete this book</button>`}`;
 }
-function slider(id, label, v, step, chilli) {
-  const set = v !== "" && v != null;
-  return `<div class="field"><label for="${id}">${esc(label)} · <span id="${id}-v">${set ? (chilli ? v + "/5" : num(v)) : "not rated"}</span></label>
-   <div id="${id}-show">${set ? (chilli ? chillies(v) : stars(v)) : ""}</div>
-   <input type="range" id="${id}" min="0" max="5" step="${step}" value="${set ? v : 0}" data-set="${set ? 1 : 0}" data-chilli="${chilli ? 1 : 0}"></div>`;
-}
 export function bindEditInputs() {
-  document.querySelectorAll('.screen input[type=range]').forEach(r => r.oninput = () => {
-    r.dataset.set = 1; const ch = r.dataset.chilli === "1";
-    document.getElementById(r.id + "-v").textContent = ch ? r.value + "/5" : num(r.value);
-    document.getElementById(r.id + "-show").innerHTML = ch ? chillies(r.value) : stars(r.value);
-  });
+  bindReviewForm();
   const g = document.getElementById("e-genre");
   if (g) g.onchange = () => { document.getElementById("e-genreNew").hidden = g.value !== "__new"; };
   const s = document.getElementById("e-status");
@@ -186,18 +164,11 @@ function applyRules(d, prev) {
 /* ---------- edit actions ---------- */
 on("edit", el => { const b = getBook(el.dataset.id); if (!b) return; S.draft = structuredClone(b); S.newFlow = false; go("edit"); });
 on("cancelEdit", () => { const id = S.draft?.id; S.draft = null; if (getBook(id)) go("book/" + id); else history.back(); });
-on("dchip", el => { const d = S.draft, k = el.dataset.k, v = el.dataset.v; d[k] = d[k] || []; const i = d[k].indexOf(v); i < 0 ? d[k].push(v) : d[k].splice(i, 1); el.classList.toggle("on", i < 0); });
+on("dchip", el => { const d = S.draft, k = el.dataset.k, v = el.dataset.v; d[k] = d[k] || []; const i = d[k].indexOf(v); i < 0 ? d[k].push(v) : d[k].splice(i, 1); el.classList.toggle("on", i < 0); el.setAttribute("aria-pressed", i < 0); rvSummarize(); });
 on("dsw", el => { const k = el.dataset.k; S.draft[k] = !S.draft[k]; el.classList.toggle("on", S.draft[k]); el.setAttribute("aria-pressed", S.draft[k]); });
 on("dArcPosted", el => { const a = S.draft.arc = S.draft.arc || {}; a.posted = !a.posted; el.classList.toggle("on", a.posted); });
 on("dOwn", el => setOwnUI(el.dataset.v));
-on("dPace", el => { S.draft.pace = S.draft.pace === el.dataset.v ? "" : el.dataset.v; document.querySelectorAll("#paceSeg button").forEach(x => x.classList.toggle("on", x.dataset.v === S.draft.pace)); });
-on("addTrope", () => {
-  const i = document.getElementById("e-tropeNew"), t = i.value.trim().toLowerCase(); if (!t) return;
-  S.draft.tropes = S.draft.tropes || []; if (!S.draft.tropes.includes(t)) S.draft.tropes.push(t);
-  const box = document.getElementById("tropes");
-  if (!box.querySelector(`[data-v="${CSS.escape(t)}"]`)) box.insertAdjacentHTML("afterbegin", `<button type="button" class="chip on" data-act="dchip" data-k="tropes" data-v="${esc(t)}">${esc(t)}</button>`);
-  i.value = "";
-});
+on("dPace", el => { S.draft.pace = S.draft.pace === el.dataset.v ? "" : el.dataset.v; document.querySelectorAll("#paceSeg button").forEach(x => { x.classList.toggle("on", x.dataset.v === S.draft.pace); x.setAttribute("aria-pressed", x.dataset.v === S.draft.pace); }); rvSummarize(); });
 on("saveEdit", async () => {
   const d = collectDraft();
   if (!d.title) { toast("Add a title first"); document.getElementById("e-title").focus(); return; }
