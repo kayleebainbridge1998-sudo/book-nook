@@ -55,10 +55,10 @@ See `tests/README.md`.
 
 The bat is a rigged cut-out puppet built from the licensed illustration:
 
-- `img/bat/<colour>/*.webp` – the artwork cut into wings, ears, head and body (face removed), one set per fur colour. Each part is cut along its own drawn outline and carries a hidden piece tucked under the parts in front of it, so no background shows at the joints when it moves; each wing's tucked piece is a separate `wing?Tuck.webp` that fades out on wide swings
-- `tools/bat_cut_parts.py` makes the part masks; `tools/bat_export_parts.py` turns them into the images
+- `img/bat/<colour>/*.webp` – the artwork cut into wings, ears, head and body (face removed), one set per fur colour. Each part has one clean outline of its own, and wings and ears are complete shapes whose roots are painted in underneath the head and body, so no background shows at the joints when they move. `wing?Fold.webp` is the same wing shrunk ahead of time, shown while the wings are folded so its lines stay smooth
+- `tools/bat_build_parts.py` makes all of these from the full illustration (its first lines say how to run it)
 - `art.js` – part positions and pivots, the vector face and its **expressions**
-- `parts.js` – where each part image is drawn. **Generated** by `tools/bat_export_parts.py`; never edit by hand. Run `python3 tools/check_rig.py` after re-exporting to confirm images and positions match.
+- `parts.js` – where each part image is drawn. **Generated** by `tools/bat_build_parts.py`; never edit by hand. Run `python3 tools/check_rig.py` after re-exporting to confirm images and positions match.
 - `wardrobe.js` – **clothing** tailored to Pip's anatomy, all in the artwork's own coordinate space. Garments are clipped to the shirt shape in `ANATOMY.torso`, traced from the supplied Procreate sweater template so it covers the chest and tummy and stops at the wing roots and legs (no sleeves: the wings come out of the armholes). The sweater is drawn above the head's chin fur and below the face, so Pip's tongue (`img/tongue.webp`, cut from the illustration by `tools/bat_tongue.py`) hangs over the neckline exactly as in the template; a hood or scarf back sits behind the head; scarf wraps, knots and bow ties sit in front under the chin; hats ride on the head, glasses on the face, bows on the ear, so everything moves with its body part. Add an item there and list it in `ITEMS` in `js/pet.js`.
 - `character.js` – the animation engine: springs, breathing, flapping, blinking, looking around, ear twitches, poses (fly / sit / read / nap), props and effects
 - `clips.js` – keyframed **actions** (wave, dance, celebrate, stretch, twirl…); add a clip here to give the bat a new move

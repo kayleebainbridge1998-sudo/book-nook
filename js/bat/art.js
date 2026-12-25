@@ -17,10 +17,13 @@ const INK = "#0d0d14", TONGUE = "#ec6a83", BLUSH = "#f39bb0";
 const O = (w = 6) => `stroke="${INK}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round"`;
 export const EYES = { L: [311, 237], R: [440, 217] };
 
-export const partImg = (fur, part) => {
+export const partImg = (fur, part, { file = part, p = "" } = {}) => {
   const [x, y, w, h] = PARTS[part];
-  return `<image href="img/bat/${FACE_FUR[fur] ? fur : "plum"}/${part}.webp" x="${x}" y="${y}" width="${w}" height="${h}"/>`;
+  return `<image ${p ? `data-p="${p}" ` : ""}href="img/bat/${FACE_FUR[fur] ? fur : "plum"}/${file}.webp" x="${x}" y="${y}" width="${w}" height="${h}" preserveAspectRatio="none"/>`;
 };
+// A wing is two copies of the same drawing: full size, and one shrunk ahead of time for when it is
+// folded (shrinking the big one that far on the fly breaks its lines into dots).
+export const wingImg = (fur, side) => partImg(fur, "wing" + side, { p: "open" + side }) + partImg(fur, "wing" + side, { file: `wing${side}Fold`, p: "folded" + side });
 
 /* ---------------- face ---------------- */
 // Each expression picks an eye style, brows, mouth and extras. Add new ones here.
