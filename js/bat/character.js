@@ -8,7 +8,7 @@
 //
 // Animation = smooth "springs" chasing target values (pose + procedural idle + clips),
 // so every change eases in and out instead of snapping.
-import { SIZE, PIVOT, FEET, FACE_FUR, partImg, faceSVG, BOOK, FX, EXPRESSIONS } from "./art.js";
+import { SIZE, PIVOT, FEET, FACE_FUR, partImg, wingImg, faceSVG, BOOK, FX, EXPRESSIONS } from "./art.js";
 import { dressLayers, wardrobeDefs } from "./wardrobe.js";
 import { CLIPS } from "./clips.js";
 
@@ -62,8 +62,8 @@ export class Character {
     // then the face (eyes, mouth, tongue), glasses and hats. The sweater sits over the chin fur, like the
     // supplied template, and the tongue hangs over the sweater. headFront moves with the head.
     this.el.innerHTML = `<g data-p="root"><defs>${wardrobeDefs(this.uid)}</defs><g data-p="rig">
-      <g data-p="wingL"><g data-p="tuckL">${partImg(fur, "wingLTuck")}</g>${partImg(fur, "wingL")}<g data-p="wearWingL">${W.wingL}</g></g>
-      <g data-p="wingR"><g data-p="tuckR">${partImg(fur, "wingRTuck")}</g>${partImg(fur, "wingR")}<g data-p="wearWingR">${W.wingR}</g></g>
+      <g data-p="wingL">${wingImg(fur, "L")}<g data-p="wearWingL">${W.wingL}</g></g>
+      <g data-p="wingR">${wingImg(fur, "R")}<g data-p="wearWingR">${W.wingR}</g></g>
       <g data-p="body">${partImg(fur, "body")}<g data-p="wearBodyTop">${W.bodyTop}</g></g>
       <g data-p="head">
         <g data-p="earL">${partImg(fur, "earL")}</g>
@@ -220,10 +220,7 @@ export class Character {
     const [wlx, wly] = PIVOT.wingL, [wrx, wry] = PIVOT.wingR;
     $.wingL.setAttribute("transform", `translate(${18 * fold} ${10 * fold}) rotate(${p.wingL - 62 * fold} ${wlx} ${wly}) translate(${wlx} ${wly}) scale(${1 - .62 * fold} ${1 - .28 * fold}) translate(${-wlx} ${-wly})`);
     $.wingR.setAttribute("transform", `translate(${-18 * fold} ${10 * fold}) rotate(${p.wingR + 70 * fold} ${wrx} ${wry}) translate(${wrx} ${wry}) scale(${1 - .62 * fold} ${1 - .28 * fold}) translate(${-wrx} ${-wry})`);
-    // the piece of wing tucked under the body closes the joint on small flaps; on wide swings it
-    // would poke out past the body, so it fades away (the wing is then clearly apart anyway)
-    const tuck = a => Math.max(0, Math.min(1, (30 - Math.abs(a)) / 12)).toFixed(2);
-    $.tuckL.setAttribute("opacity", tuck(p.wingL)); $.tuckR.setAttribute("opacity", tuck(p.wingR));
+    ["L", "R"].forEach(s => { $["open" + s].setAttribute("opacity", fold > .7 ? 0 : 1); $["folded" + s].setAttribute("opacity", fold > .7 ? 1 : 0); });
     const [nx, ny] = PIVOT.neck;
     const headT = `translate(0 ${p.headY}) rotate(${p.head} ${nx} ${ny})`;
     $.head.setAttribute("transform", headT); $.headFront.setAttribute("transform", headT);

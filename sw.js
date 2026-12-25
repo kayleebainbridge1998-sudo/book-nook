@@ -7,7 +7,7 @@ const SHELL = [
   "./js/views/common.js", "./js/views/shelf.js", "./js/views/library.js", "./js/views/book.js", "./js/views/add.js",
   "./js/views/month.js", "./js/views/challenges.js", "./js/views/stats.js", "./js/views/settings.js", "./js/views/auth.js",
   "./js/icons.js", "./js/views/review-form.js", "./js/bat/art.js", "./js/bat/parts.js", "./js/bat/wardrobe.js", "./js/bat/character.js", "./js/bat/clips.js", "./js/bat/brain.js", "./js/bat/companion.js",
-  "./img/bat/plum/wingL.webp", "./img/bat/plum/wingR.webp", "./img/bat/plum/wingLTuck.webp", "./img/bat/plum/wingRTuck.webp", "./img/bat/plum/body.webp", "./img/bat/plum/earL.webp", "./img/bat/plum/earR.webp", "./img/bat/plum/head.webp", "./img/tongue.webp", "./icons/icon-192.png", "./icons/icon-180.png", "./icons/favicon-64.png"
+  "./img/bat/plum/wingL.webp", "./img/bat/plum/wingR.webp", "./img/bat/plum/wingLFold.webp", "./img/bat/plum/wingRFold.webp", "./img/bat/plum/body.webp", "./img/bat/plum/earL.webp", "./img/bat/plum/earR.webp", "./img/bat/plum/head.webp", "./img/tongue.webp", "./icons/icon-192.png", "./icons/icon-180.png", "./icons/favicon-64.png"
 ];
 self.addEventListener("install", e => { e.waitUntil(caches.open(VERSION).then(c => c.addAll(SHELL.map(u => new Request(u, { cache: "reload" })))).then(() => self.skipWaiting())); });
 self.addEventListener("activate", e => {
