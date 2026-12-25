@@ -49,7 +49,7 @@ export function reviewSection(d, allTropes) {
   const hasNote = k => k === "quotes" ? (d.quotes || []).length > 0 : !!d[k];
   const group = (g, title, body) => `<details class="rvg" data-g="${g}"><summary><span class="rvt">${title}</span><span class="rvs" id="rvs-${g}"></span></summary><div class="rvb">${body}</div></details>`;
   const any = isSet(d.spice) || Object.keys(cats).length || moods.length || d.pace || tropes.length || notes.some(([k]) => hasNote(k));
-  return `<div class="edit-section rv"><h3>Rating & review</h3>
+  return `<div class="edit-section rv"><h2>Rating & review</h2>
   ${starPicker("e-rating", "Overall rating", d.rating ?? "", true)}
   <button type="button" class="rvmore" data-act="rvMore" aria-expanded="${!!any}" aria-controls="rvGroups"><span>Add details <small>(optional)</small></span><span class="rvcount" id="rvCount"></span><span class="chev" aria-hidden="true">›</span></button>
   <div id="rvGroups" class="rvgroups" ${any ? "" : "hidden"}>

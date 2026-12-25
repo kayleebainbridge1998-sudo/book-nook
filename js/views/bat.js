@@ -65,7 +65,7 @@ export function petHome() {
    <div class="roomwrap" id="roomwrap">${roomSVG(L, { bookCols: finished.map(b => b.color || "#7f9a6c").slice(-33), level: s.level, trophies: Object.keys(prof().celebrated || {}).length })}
     <div class="bubble" id="bubble" role="status" hidden></div></div>
    <div class="petinfo">
-    <div class="row-between"><b class="petname">${esc(petName())}</b><button class="chip" data-act="renamePet" aria-label="Rename your bat">✏️ Rename</button></div>
+    <div class="row-between"><h2 class="petname">${esc(petName())}</h2><button class="chip" data-act="renamePet" aria-label="Rename your bat">✏️ Rename</button></div>
     <div class="ch" style="margin-top:2px"><span>Level ${s.level} · ${esc(s.title)}</span><small>${s.to ? `${(s.to - s.wisdom).toLocaleString()} wisdom to level ${s.level + 1}` : "Top level!"}</small></div>
     <div class="bar" role="progressbar" aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100" aria-label="Wisdom"><b style="width:${pct}%"></b></div>
     <p class="sub" style="margin:6px 0 0">${"💜".repeat(m.hearts)} ${esc(m.text)}</p>
@@ -77,8 +77,8 @@ export function petHome() {
 /** Challenges tab: everything that helps the bat. */
 export function challengesTab() {
   const claimed = pet().claimed || {};
-  return `<h2>Challenges</h2><p class="sub">Every challenge helps ${esc(petName())} learn and earns moonbeams 🌙 for ${pr().obj}.</p>
-  <h3>Bonus challenges this week</h3>
+  return `<h1>Challenges</h1><p class="sub">Every challenge helps ${esc(petName())} learn and earns moonbeams 🌙 for ${pr().obj}.</p>
+  <h2>Bonus challenges this week</h2>
   <div class="list">${quests().map(q => {
     const got = q.key in claimed;
     return `<div class="item quest ${got ? "got" : ""}"><div class="meta"><div class="t" style="white-space:normal">${esc(q.name)}</div>${q.hint ? `<div class="a" style="white-space:normal">${esc(q.hint)}</div>` : ""}${q.n ? `<div class="bar" style="max-width:160px"><b style="width:${q.v / q.n * 100}%"></b></div>` : ""}</div>

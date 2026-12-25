@@ -34,10 +34,10 @@ function monthGrid(seg) {
     cells += `<button class="day ${iso === todayIso ? "today" : ""} ${C.day === d ? "sel" : ""}" data-act="calDay" data-d="${d}" aria-label="${MONTH[C.m]} ${d}: ${plural(e.length, "book")}">${d}<span class="dots">${dots}</span></button>`;
   }
   const selIso = isoDay(new Date(C.y, C.m, Math.min(C.day, days))), sel = ev.get(selIso) || [];
-  return `<div class="monthnav" style="margin-top:6px"><button data-act="calPrev" aria-label="Previous month">‹</button><h2 style="margin:0">${MONTH[C.m]} ${C.y}</h2><button data-act="calNext" aria-label="Next month">›</button></div>
+  return `<div class="monthnav" style="margin-top:6px"><button data-act="calPrev" aria-label="Previous month">‹</button><h1 style="margin:0">${MONTH[C.m]} ${C.y}</h1><button data-act="calNext" aria-label="Next month">›</button></div>
   ${seg}<div class="cal">${cells}</div>
   <div class="legend"><span><i></i>Finished</span><span><i class="o"></i>Started</span><span>Several dots = several books that day</span></div>
-  <h3>${MONTH[C.m]} ${Math.min(C.day, days)}</h3>
+  <h2>${MONTH[C.m]} ${Math.min(C.day, days)}</h2>
   ${sel.length ? `<div class="list">${sel.map(({ b, kind }) => `<button class="item" data-act="book" data-id="${b.id}">${coverHTML(b)}<div class="meta"><div class="t">${esc(b.title)}</div><div class="a">${kind === "end" ? "Finished" : "Started"} this day</div></div>${b.rating && kind === "end" ? stars(b.rating) : ""}</button>`).join("")}</div>` : `<p class="sub">No books started or finished this day.</p>`}
   <div class="tiles"><div><b>${finished}</b><small>${finished === 1 ? "book" : "books"} finished in ${MONTH[C.m]}</small></div><div><b>${pages.toLocaleString()}</b><small>pages in finished books</small></div></div>`;
 }
@@ -47,7 +47,7 @@ function yearView(seg) {
   const counts = Array(12).fill(0);
   allBooks().forEach(b => { if (b.status === "done" && b.end && +b.end.slice(0, 4) === C.y) counts[+b.end.slice(5, 7) - 1]++; });
   const total = counts.reduce((a, b) => a + b, 0);
-  return `<div class="monthnav" style="margin-top:6px"><button data-act="yearPrev" aria-label="Previous year">‹</button><h2 style="margin:0">${C.y}</h2><button data-act="yearNext" aria-label="Next year">›</button></div>
+  return `<div class="monthnav" style="margin-top:6px"><button data-act="yearPrev" aria-label="Previous year">‹</button><h1 style="margin:0">${C.y}</h1><button data-act="yearNext" aria-label="Next year">›</button></div>
   ${seg}<p class="sub" style="margin-top:8px">${plural(total, "book")} finished. Each dot is a finished book, so you can compare month to month.</p>
   <div class="years">${counts.map((v, i) => {
     const future = C.y > now.getFullYear() || (C.y === now.getFullYear() && i > now.getMonth());
