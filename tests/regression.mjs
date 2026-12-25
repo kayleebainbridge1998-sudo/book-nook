@@ -29,6 +29,8 @@ const session = { access_token: "x", user: { id: uid, email, user_metadata: {} }
 const rated = "22222222-2222-4222-8222-222222222222";
 const fx = makeFixture({ n: 60, events: 3000 });
 fx.books.push({ id: rated, title: "Rated Book", author: "A. Writer", status: "reading", own: "physical", format: "Paperback", genre: "Fantasy", pages: 320, moods: ["dark"], pace: "Fast", tropes: ["fae"], shelves: [], cats: { Plot: 4.5 }, quotes: ["Q one", "Q two"], rating: 4.5, spice: 5, review: "Existing review", summary: "Existing summary", favChar: "Mara", start: "2026-01-01", addedAt: "2026-01-01T10:00:00.000Z" });
+const audio = "33333333-3333-4333-8333-333333333333", paper = "44444444-4444-4444-8444-444444444444";
+for (const [id, title, format] of [[audio, "Audio Book", "Audiobook"], [paper, "Paper Book", "Paperback"]]) fx.books.push({ id, title, author: "A. Writer", status: "reading", own: "digital", format, genre: "Fantasy", moods: [], tropes: [], shelves: [], cats: {}, quotes: [], start: "2026-12-01", addedAt: "2026-12-01T10:00:00.000Z" });
 seed(db, uid, email, fx);
 
 /* ---------- 2. sign-in ---------- */
@@ -65,6 +67,31 @@ seed(db, uid, email, fx);
   await page.click('[data-act="saveFinish"]'); await sleep(400);
   const u = await idbBook(page, uid, fx.books.find(x => x.status === "reading").id);
   check("Finish: rating stays optional", u.rating == null && u.spice == null, `rating ${u.rating}, spice ${u.spice}`);
+
+  /* ---------- 4b. audiobook progress ---------- */
+  const screen = () => page.textContent("#screen"), typeTime = async (id, h, m) => { await page.fill(`#${id}-h`, h); await page.fill(`#${id}-m`, m); };
+  await page.evaluate(() => location.hash = "shelf"); await page.waitForSelector(".nowlist");
+  check("Audiobook: only audiobooks get a progress strip on Home", await page.evaluate(([a, p]) => !!document.querySelector(`.lp[data-id="${a}"]`) && !document.querySelector(`.lp[data-id="${p}"]`), [audio, paper]));
+  await page.click(`.lp[data-id="${audio}"]`); await page.click('[data-act="saveListen"]');
+  check("Audiobook: empty form isn't saved", (await idbBook(page, uid, audio)).listen == null && await page.isVisible("#lp-a-h"));
+  await typeTime("lp-a", "3", "20"); await page.click('[data-act="saveListen"]'); await sleep(400);
+  check("Audiobook: full length is optional", (await page.textContent(`.lp[data-id="${audio}"]`)).includes("3 hr 20 min listened"));
+  await page.click(`.lp[data-id="${audio}"]`); await typeTime("lp-t", "2", "0"); await page.click('[data-act="saveListen"]');
+  check("Audiobook: a place past the end is refused", await page.isVisible("#lp-a-h") && (await idbBook(page, uid, audio)).listen.total == null);
+  await typeTime("lp-t", "10", "0"); await page.click('[data-act="listenBy"][data-v="left"]');
+  check("Audiobook: switching to time left keeps the place", (await page.inputValue("#lp-a-h")) === "6" && (await page.inputValue("#lp-a-m")) === "40");
+  await typeTime("lp-a", "5", "0"); await page.click('[data-act="saveListen"]'); await sleep(400);
+  const l1 = (await idbBook(page, uid, audio)).listen;
+  check("Audiobook: time left is turned into time listened", l1.at === 300 && l1.total === 600 && (await page.textContent(`.lp[data-id="${audio}"]`)).includes("50%"), JSON.stringify(l1));
+  await page.evaluate(id => location.hash = "book/" + id, audio); await page.waitForSelector(".lp-box");
+  check("Audiobook: progress shows on the book's page", /5 hr of 10 hr/.test(await screen()) && /5 hr left/.test(await screen()));
+  await page.click('[data-act="edit"]'); await page.waitForSelector("#e-title"); await page.click('[data-act="saveEdit"]'); await sleep(400);
+  check("Audiobook: editing the book keeps the progress", JSON.stringify((await idbBook(page, uid, audio)).listen) === JSON.stringify(l1));
+  await page.click('.screen [data-act="listen"]'); await typeTime("lp-a", "0", "0"); await page.click('[data-act="saveListen"]'); await page.waitForSelector('#layer [data-act="finish"]');
+  await page.click('#layer [data-act="finish"]'); await page.waitForSelector("#fin-st"); await page.click('[data-act="saveFinish"]'); await sleep(400);
+  check("Audiobook: reaching the end leads to Finish & review", (await idbBook(page, uid, audio)).status === "done");
+  await sleep(2000);
+  check("Audiobook: progress syncs with the book", db.books.get(audio).data.listen?.at === 600);
 
   /* ---------- 5. check-in history ---------- */
   const before = db.profiles.get(uid).data.readDays.length;
@@ -118,8 +145,43 @@ seed(db, uid, email, fx);
   check("Sync: a failed upload shows the warning", await A.page.isVisible("#syncBadge"));
   db.failNext = 0; await syncNow(A.page);
   check("Sync: retry uploads once, no duplicates", db.books.get(ids[2]).data.title === "Retry me" && [...db.books.values()].filter(r => r.id === ids[2]).length === 1);
+  // A's clock runs 20 minutes slow. B has already downloaded newer changes, then A edits the same book, another book and a setting.
+  await edit(B.page, ids[0], "B was here"); await sleep(1800); await syncNow(B.page); await syncNow(A.page);
+  await A.page.evaluate(() => { window.__clockOffset = -20 * 60e3; });
+  await edit(A.page, ids[0], "Slow clock, same book"); await edit(A.page, ids[1], "Slow clock, other book");
+  await A.page.evaluate(() => document.querySelector('[data-act="settings"]').click()); await A.page.fill("#s-name", "Slow name"); await A.page.click('[data-act="saveSettings"]');
+  await sleep(1800); await syncNow(A.page); await syncNow(B.page);
+  const got = [(await idbBook(B.page, uid, ids[0]))?.title, (await idbBook(B.page, uid, ids[1]))?.title];
+  check("Sync: edits from a device with a slow clock arrive", got.join() === "Slow clock, same book,Slow clock, other book", got.join(" | "));
+  check("Sync: settings from a device with a slow clock arrive", (await B.page.textContent("#owner")).startsWith("Slow name"), await B.page.textContent("#owner"));
+  await A.page.evaluate(() => { window.__clockOffset = 0; });
+  // An older offline edit must not leave the devices disagreeing: the most recent edit ends up everywhere.
+  await A.ctx.setOffline(true); await edit(A.page, ids[2], "Older offline edit"); await sleep(50);
+  await edit(B.page, ids[2], "Newest edit"); await sleep(1800); await syncNow(B.page);
+  await A.ctx.setOffline(false); await syncNow(A.page); await syncNow(B.page); await sleep(1800); await syncNow(A.page);
+  const last = [(await idbBook(A.page, uid, ids[2]))?.title, (await idbBook(B.page, uid, ids[2]))?.title, db.books.get(ids[2]).data.title];
+  check("Sync: the most recent edit wins on every device", last.every(t => t === "Newest edit"), last.join(" | "));
   for (const d of [A, B]) if (d.page.errors.length) check("No page errors", false, d.page.errors[0]);
   await A.ctx.close(); await B.ctx.close();
+}
+
+/* ---------- 9. layout and headings, on a small phone ---------- */
+{
+  const { ctx, page } = await device(browser, db, base, { session, w: 375, h: 667 });
+  await page.goto(base); await page.waitForFunction(() => document.body.innerText.includes("Rated Book"));
+  const badHeads = [], covered = [];
+  for (const r of ["shelf", "library", "tbr", "month", "stats", "challenges", "book/" + rated, "edit"]) {
+    if (r === "edit") await page.click('[data-act="edit"]'); else await page.evaluate(h => { location.hash = h; }, r);
+    await sleep(400);
+    const lv = await page.evaluate(() => [...document.querySelectorAll("#screen h1,#screen h2,#screen h3,#screen h4")].map(h => +h.tagName[1]));
+    if (lv[0] !== 1 || lv.filter(x => x === 1).length !== 1 || lv.some((x, i) => i && x > lv[i - 1] + 1)) badHeads.push(r + ":" + lv.join(""));
+    // Scrolled to the very end, the last thing on the page must be clear of the bottom bar.
+    const gap = await page.evaluate(() => { const s = document.getElementById("screen"); s.scrollTop = s.scrollHeight; return document.querySelector(".dock").getBoundingClientRect().top - s.lastElementChild.getBoundingClientRect().bottom; });
+    if (gap < 0) covered.push(`${r} by ${Math.round(-gap)}px`);
+  }
+  check("Headings: every page has one main heading and no skipped levels", !badHeads.length, badHeads.join(", "));
+  check("Layout: the bottom bar never covers the end of a page", !covered.length, covered.join(", "));
+  await ctx.close();
 }
 
 check("Nothing reached the real Supabase project", !blocked.some(u => u.includes("supabase.co")));

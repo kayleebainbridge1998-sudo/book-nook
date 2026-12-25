@@ -55,7 +55,7 @@ export function challengesView() {
   const gs = goals(), s = streak();
   const pct = (v, n) => Math.min(100, Math.round(v / Math.max(1, n) * 100));
   const ringG = gs.find(g => g.ring);
-  return `<h3>Reading goals</h3><p class="sub">Reaching a goal earns your bat moonbeams 🌙 (and bat confetti).</p>
+  return `<h2>Reading goals</h2><p class="sub">Reaching a goal earns your bat moonbeams 🌙 (and bat confetti).</p>
   ${ringG ? `<div class="panel goal"><div class="ring" style="background:conic-gradient(var(--plum) ${pct(ringG.v, ringG.n)}%,var(--line) 0)"><div><span><b>${ringG.v}</b><br><small>of ${ringG.n}</small></span></div></div>
     <div><b>${esc(ringG.name)}</b><div class="sub" style="margin:2px 0 0">${ringG.v >= ringG.n ? "Goal reached! 🎉 Every extra book is a bonus." : `${plural(ringG.n - ringG.v, "book")} to go · +${GOAL_REWARD(ringG.key)} 🌙`}</div></div></div>` : ""}
   ${gs.filter(g => !g.ring).map(g => `<div class="panel"><div class="ch"><span>${g.emoji} ${esc(g.name)}</span><small>${g.v.toLocaleString()} / ${g.n.toLocaleString()}${g.unit ? " " + g.unit : ""} · +${GOAL_REWARD(g.key)} 🌙</small></div><div class="bar"><b style="width:${pct(g.v, g.n)}%"></b></div>

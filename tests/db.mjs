@@ -8,6 +8,7 @@ export function makeDb() {
     if (p.op === "upsert") {
       if (db.failNext > 0) { db.failNext--; return { error: { code: "503", message: "simulated network failure" } }; }
       for (const r of p.rows) {
+        if (r.updated_at === "now") r.updated_at = new Date().toISOString(); // Postgres reads "now" as its own current time
         if (p.table === "books") {
           const ex = db.books.get(r.id);
           if ((r.user_id && r.user_id !== p.uid) || (ex && ex.user_id !== p.uid)) return { error: { code: "42501", message: "new row violates row-level security policy" } };

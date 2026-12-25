@@ -2,7 +2,7 @@
 import { esc, norm, colorFor } from "../util.js";
 import { allBooks, saveBook } from "../store.js";
 import { S, go } from "../state.js";
-import { on, sheet, closeSheet, toast, coverImg } from "../ui.js";
+import { on, sheet, closeSheet, toast, coverImg, coverTitle } from "../ui.js";
 import { FORMATS, OWN } from "../consts.js";
 import { searchBooks, findCovers, coverColor, startScan, stopScan } from "../lookup.js";
 import { newDraft, nowSheet } from "./book.js";
@@ -39,7 +39,7 @@ on("addSearch", () => {
 let results = [];
 function renderResults(list, q) {
   results = list; const out = document.getElementById("srchOut"); if (!out) return;
-  out.innerHTML = list.length ? list.map((r, i) => `<button class="item" data-act="pickResult" data-i="${i}"><div class="cover" style="background:${colorFor(r.title)}">${esc(r.title)}${r.cover ? coverImg(r.cover) : ""}</div><div class="meta"><div class="t">${esc(r.title)}</div><div class="a">${esc(r.author || "Unknown author")}${r.year ? " · " + esc(r.year) : ""}${r.pages ? " · " + r.pages + " pages" : ""}</div></div></button>`).join("")
+  out.innerHTML = list.length ? list.map((r, i) => `<button class="item" data-act="pickResult" data-i="${i}"><div class="cover" style="background:${colorFor(r.title)}">${coverTitle(r.title)}${r.cover ? coverImg(r.cover) : ""}</div><div class="meta"><div class="t">${esc(r.title)}</div><div class="a">${esc(r.author || "Unknown author")}${r.year ? " · " + esc(r.year) : ""}${r.pages ? " · " + r.pages + " pages" : ""}</div></div></button>`).join("")
     + `<button class="linkbtn" data-act="addManualQ" data-q="${esc(q)}">Can't find it? Type it in yourself</button>`
     : `<p class="empty">No books found for “${esc(q)}”.</p><button class="btn soft wide" data-act="addManualQ" data-q="${esc(q)}">Type it in myself</button>`;
 }
@@ -89,11 +89,11 @@ async function confirmSheet(r) {
   const dupe = allBooks().find(b => norm(b.title) === norm(r.title) && norm(b.author).split(",")[0] === norm(r.author).split(",")[0]);
   sheet(`<div class="big-q">Found it!</div>
   ${dupe ? `<button class="alert" data-act="book" data-id="${dupe.id}"><span style="font-size:1.3rem">👀</span><span><b>You already have this one</b>Tap to open it, or carry on to add another copy.</span></button>` : ""}
-  <div class="item" style="margin-top:8px"><div class="cover" id="candCover" style="background:${cand.color}">${esc(cand.title)}${cand.cover ? coverImg(cand.cover) : ""}</div><div class="meta"><div class="t">${esc(cand.title)}</div><div class="a">${esc(cand.author || "")}${cand.series ? " · " + esc(cand.series) + (cand.seriesNum ? " #" + esc(cand.seriesNum) : "") : ""}${cand.pages ? " · " + cand.pages + " pages" : ""}</div></div></div>
+  <div class="item" style="margin-top:8px"><div class="cover" id="candCover" style="background:${cand.color}">${coverTitle(cand.title)}${cand.cover ? coverImg(cand.cover) : ""}</div><div class="meta"><div class="t">${esc(cand.title)}</div><div class="a">${esc(cand.author || "")}${cand.series ? " · " + esc(cand.series) + (cand.seriesNum ? " #" + esc(cand.seriesNum) : "") : ""}${cand.pages ? " · " + cand.pages + " pages" : ""}</div></div></div>
   <div class="field"><label>Pick a cover</label></div><div id="candCovers"><div class="spinner" aria-label="Finding covers"></div></div>
   <button class="btn soft" style="margin-top:8px" data-act="candPhoto">📷 Use my own photo later</button>
   <div class="field"><label for="c-fmt">Reading method</label><select id="c-fmt">${FORMATS.map(f => `<option>${f}</option>`).join("")}</select></div>
-  <div class="field"><label>How do you have it?</label><div class="seg" id="candOwn">${Object.entries(OWN).map(([k, l], i) => `<button type="button" class="${i === 0 ? "on" : ""}" data-act="candOwn" data-v="${k}">${k === "none" ? "Wishlist" : l.replace("Owned · ", "")}</button>`).join("")}</div></div>
+  <div class="field"><label>How do you have it?</label><div class="seg own" id="candOwn">${Object.entries(OWN).map(([k, l], i) => `<button type="button" class="${i === 0 ? "on" : ""}" data-act="candOwn" data-v="${k}">${k === "none" ? "Wishlist" : l.replace("Owned · ", "")}</button>`).join("")}</div></div>
   <button class="btn wide" style="margin-top:16px" data-act="candSave">Add to Library</button>`);
   cand.own = "physical";
   const urls = await findCovers({ ...r, cover: r.cover }).catch(() => []);
@@ -104,7 +104,7 @@ async function confirmSheet(r) {
 }
 on("candCover", el => {
   cand.cover = el.dataset.u; document.querySelectorAll("#candCovers .cv").forEach(x => x.classList.toggle("on", x === el));
-  document.getElementById("candCover").innerHTML = esc(cand.title) + coverImg(cand.cover);
+  document.getElementById("candCover").innerHTML = coverTitle(cand.title) + coverImg(cand.cover);
 });
 on("candPhoto", () => toast("Save the book first, then tap its cover to add your own photo."));
 on("candOwn", el => { cand.own = el.dataset.v; document.querySelectorAll("#candOwn button").forEach(x => x.classList.toggle("on", x === el)); });

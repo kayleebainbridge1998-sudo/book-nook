@@ -10,6 +10,8 @@ const layer = () => document.getElementById("layer");
 let sheetOpen = false;
 export function sheet(html, { onClose } = {}) {
   layer().innerHTML = `<div class="scrim" data-act="closeSheet"><div class="sheet" role="dialog" aria-modal="true"><div class="grab"></div>${html}</div></div>`;
+  const title = layer().querySelector(".big-q");
+  if (title) { title.id = "sheetTitle"; title.setAttribute("role", "heading"); title.setAttribute("aria-level", "2"); layer().querySelector(".sheet").setAttribute("aria-labelledby", "sheetTitle"); }
   sheetOpen = true; sheet._onClose = onClose;
   const first = layer().querySelector(".sheet input:not([type=hidden]):not([type=range]),.sheet textarea");
   if (first && first.dataset.autofocus !== undefined) first.focus();
@@ -42,9 +44,15 @@ export function chillies(v) {
 export const bookColor = b => b.color || colorFor(b.title || b.id);
 export const coverImg = (url, z = 1, px = 50, py = 50) =>
   `<img src="${esc(url)}" alt="" loading="lazy" draggable="false" referrerpolicy="no-referrer" style="object-position:${px}% ${py}%;transform:scale(${z})" onerror="this.remove()">`;
+/** The title printed on a book with no cover photo, sized so all of it fits (cqw = 1% of the cover's width). */
+export function coverTitle(title) {
+  const t = String(title || ""), word = Math.max(1, ...t.split(/[\s-]+/).map(w => w.length));
+  const size = Math.min(20, 115 / Math.sqrt(t.length || 1), 175 / word);
+  return `<span class="ct" style="--ct:${size.toFixed(1)}cqw">${esc(t)}</span>`;
+}
 export const coverHTML = (b, cls = "cover", style = "") => {
   const c = b.coverCrop || {};
-  return `<div class="${cls}" style="background:${bookColor(b)};${style}">${esc(b.title)}${b.cover ? coverImg(b.cover, c.z, c.px, c.py) : ""}</div>`;
+  return `<div class="${cls}" style="background:${bookColor(b)};${style}">${coverTitle(b.title)}${b.cover ? coverImg(b.cover, c.z, c.px, c.py) : ""}</div>`;
 };
 /** The title decides the spine's size: one line if it fits, otherwise two lines on a wider, taller spine; very long titles shrink so the whole title always shows. */
 export function spineSize(title, seed, pages) {
