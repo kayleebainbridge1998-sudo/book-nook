@@ -3,6 +3,7 @@ import { esc, fmtDay, daysBetween, today, plural } from "../util.js";
 import { allBooks } from "../store.js";
 import { coverHTML, stars, spine } from "../ui.js";
 import { STATUS } from "../consts.js";
+import { listenRow } from "./listen.js";
 
 export const owned = b => b.own && b.own !== "none" && b.status !== "wishlist";
 export const isArcPending = b => b.own === "arc" && !(b.arc && b.arc.posted) && b.status !== "dnf";
@@ -34,7 +35,7 @@ export function shelfBlock(name, books, { total, moreAct = "", moreArgs = "" } =
 export function currentReads() {
   const r = allBooks().filter(b => b.status === "reading").sort((a, b) => (b.start || "").localeCompare(a.start || ""));
   return `<div class="shelf-head" style="margin-top:18px"><b>Current reads</b><span>${plural(r.length, "book")}</span></div>
-  ${r.length ? `<div class="nowlist">${r.map(b => `<div class="nr card"><button class="nrb" data-act="book" data-id="${b.id}">${coverHTML(b)}<span class="nrm"><span class="t">${esc(b.title)}</span><span class="a">${esc(b.author || "")}</span><span class="when">${b.start ? "Started " + fmtDay(b.start) + " · day " + (daysBetween(b.start, today()) + 1) : "Reading now"}</span></span></button><button class="btn sm" data-act="finish" data-id="${b.id}">Finish & review</button></div>`).join("")}</div>`
+  ${r.length ? `<div class="nowlist">${r.map(b => `<div class="nr card"><button class="nrb" data-act="book" data-id="${b.id}">${coverHTML(b)}<span class="nrm"><span class="t">${esc(b.title)}</span><span class="a">${esc(b.author || "")}</span><span class="when">${b.start ? "Started " + fmtDay(b.start) + " · day " + (daysBetween(b.start, today()) + 1) : "Reading now"}</span></span></button><button class="btn sm" data-act="finish" data-id="${b.id}">Finish & review</button>${listenRow(b)}</div>`).join("")}</div>`
     : `<p class="sub" style="margin-top:6px">Nothing on the go right now.</p>`}
   <button class="chip" data-act="goto" data-to="tbr" style="margin-top:8px">+ Start a book from your TBR</button>
 `;

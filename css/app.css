@@ -124,6 +124,19 @@ h3{font-family:var(--hand);font-size:1.1rem;color:var(--ink);margin:22px 0 8px;f
 .nrb .a{font-size:.75rem;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .nrb .when{font-size:.7rem;color:var(--plum);font-weight:700}
 @media (max-width:360px){.nr{flex-wrap:wrap}.nr .btn{width:100%}}
+/* audiobook progress: a strip along the bottom of a current read, and the panel on the book's page */
+.nr:has(.lp){flex-wrap:wrap}
+.nr:has(.lp) .nrb{flex:1 1 0}
+@media (max-width:360px){.nr:has(.lp) .nrb{flex-basis:100%}}
+.lp{flex:1 0 100%;min-height:44px;border:none;border-radius:14px;background:var(--chipbg);color:var(--ink);padding:8px 12px;text-align:left}
+.lp-t{display:flex;gap:6px;align-items:baseline;font-size:.8rem;font-weight:700}
+.lp-t b{margin-left:auto}
+.lp-box .lp-t{font-size:.95rem}
+.lp .bar,.lp-box .bar{display:block;height:8px;margin:6px 0 2px;background:var(--line)}
+.lp .bar{background:var(--card)}
+.lp-box .bar{height:12px}
+.hm{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.hm label{display:flex;align-items:center;gap:8px;font-weight:700}
 @media (min-width:700px){.dash2{grid-template-columns:1fr 1fr;align-items:stretch}.quick{align-content:stretch}.qtile{align-content:center}}
 .alert{display:flex;gap:12px;align-items:center;background:var(--peach-soft);border-radius:20px;padding:12px 14px;margin-top:10px;font-size:.85rem;border:none;width:100%;text-align:left}
 .alert b{display:block}
