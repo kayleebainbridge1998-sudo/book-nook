@@ -6,6 +6,7 @@ import { on, sheet, closeSheet, toast, stars, chillies, coverHTML, coverImg, bat
 import { CATS, GENRES, FORMATS, OWN, TROPES, ARC_SOURCES, STATUS } from "../consts.js";
 import { findCovers, coverColor, bakeCover } from "../lookup.js";
 import { statusPill } from "./common.js";
+import { listenPanel } from "./listen.js";
 import { bookWisdom, bookBeams } from "../pet.js";
 import { batEvent } from "../bat/brain.js";
 import { reviewSection, bindReviewForm, summarize as rvSummarize, starPicker, spicePicker, bindStars, readStar, readSpice } from "./review-form.js";
@@ -42,6 +43,7 @@ export function bookView(id) {
    <div><small>Started</small><span>${t && t.mode === "exact" ? fmtDT(t.s) : b.start ? fmtDay(b.start) : b.datesUnknown ? "Unknown" : "—"}</span></div>
    <div><small>Finished</small><span>${t && t.mode === "exact" && b.end ? fmtDT(t.e) : b.end ? fmtDay(b.end) : st === "reading" ? "Reading now" : b.datesUnknown && st === "done" ? "Unknown" : "—"}</span></div>
    <div><small>Reading time</small><span>${fmtTime(t) || "Not added"}</span></div><button class="kvbtn" data-act="dates" data-id="${b.id}">✏️ Edit dates & time</button></div>
+  ${listenPanel(b)}
   ${b.own === "arc" ? arcPanel(b) : ""}
   ${st === "wishlist" && b.release ? `<div class="panel">🎁 Comes out ${fmtDay(b.release, true)}</div>` : ""}
   ${b.moods?.length || b.pace ? `<h2>Mood & pace</h2><div class="chips wrap" style="padding:0">${(b.moods || []).map(m => `<span class="tag">${esc(m)}</span>`).join("")}${b.pace ? `<span class="tag peach">${esc(b.pace)} pace</span>` : ""}</div>` : ""}
