@@ -9,6 +9,7 @@ A cosy, private reading journal that installs to the Home Screen on iPhone and A
 - **Challenges**: weekly bonus challenges plus yearly, monthly, ARC and custom goals that earn moonbeams for the bat
 - **Reading bat**: a living, animated companion in its little library (see below); gets wiser with every book (10 levels); spend moonbeams on its wardrobe and on library decorations, or unlock gifts through reading milestones
 - **Stats**: charts, wheels and an animated year-end Wrapped
+- Audiobook progress: type in how far you've listened (or the time left) and see it on Home and on the book's page
 - Reviews with quarter stars, chilli spice ratings, category ratings, moods, tropes, quotes and reading time
 - Cover photos from Open Library / Google Books or your own camera
 - Works offline; syncs to Supabase so nothing is lost if browser data is cleared
