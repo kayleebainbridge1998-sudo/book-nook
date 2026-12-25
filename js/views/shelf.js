@@ -35,7 +35,7 @@ function hello() {
   const h = new Date().getHours(), name = prof().name;
   const part = h < 5 ? "Up late" : h < 12 ? "Good morning" : h < 18 ? "Good afternoon" : "Good evening";
   const d = new Date().toLocaleDateString(undefined, { weekday: "long", day: "numeric", month: "long" });
-  return `<div class="hello"><p class="sub">${esc(d)}</p><h2>${part}${name ? ", " + esc(name) : ""}</h2></div>`;
+  return `<div class="hello"><p class="sub">${esc(d)}</p><h1>${part}${name ? ", " + esc(name) : ""}</h1></div>`;
 }
 
 function weekCard() {
@@ -50,7 +50,7 @@ function weekCard() {
   }).join("");
   const { cur, best } = streak(), did = (p.readDays || []).includes(t);
   const msg = cur ? `${plural(cur, "day")} in a row${best > cur ? ` · best ${best}` : ""}` : "Start a streak today";
-  return `<section class="week card" aria-label="This week"><div class="week-head"><b>This week</b><span>🔥 ${msg}</span></div>
+  return `<section class="week card" aria-label="This week"><div class="week-head"><h2>This week</h2><span>🔥 ${msg}</span></div>
   <ol class="days">${pills}</ol>
   <button class="btn wide readbtn${did ? " done" : ""}" data-act="readToday" aria-pressed="${did}">${did ? `${ICON.check} Read today` : "I read today"}</button></section>`;
 }
@@ -111,11 +111,11 @@ export function tbrView() {
   const all = allBooks();
   const t = sortBooks(all.filter(b => b.status === "tbr"), "recent");
   const arcs = all.filter(b => isArcPending(b) && b.status !== "tbr").sort((a, b) => (a.arc?.due || "9").localeCompare(b.arc?.due || "9"));
-  return `<h2>To Be Read</h2><p class="sub">Adding an end date takes a book off this shelf automatically.</p>
+  return `<h1>To Be Read</h1><p class="sub">Adding an end date takes a book off this shelf automatically.</p>
   ${t.length ? shelfBlock("Up next", t) : `<div class="empty"><b>Your TBR is empty</b>Add books you own and want to read next.</div>`}
   <button class="btn soft wide" style="margin-top:12px" data-act="pickTbr">+ Add books from my library</button>
-  ${t.length ? `<h3>Start reading</h3><div class="list">${t.map(b => `<div class="item">${coverHTML(b)}<div class="meta"><div class="t">${esc(b.title)}</div><div class="a">${esc(b.author || "")}</div></div><button class="btn sm" data-act="startRead" data-id="${b.id}">▶ Start</button></div>`).join("")}</div>` : ""}
-  ${arcs.length ? `<h3>ARCs waiting for a review</h3><div class="list">${arcs.map(b => bookRow(b)).join("")}</div>` : ""}`;
+  ${t.length ? `<h2>Start reading</h2><div class="list">${t.map(b => `<div class="item">${coverHTML(b)}<div class="meta"><div class="t">${esc(b.title)}</div><div class="a">${esc(b.author || "")}</div></div><button class="btn sm" data-act="startRead" data-id="${b.id}">▶ Start</button></div>`).join("")}</div>` : ""}
+  ${arcs.length ? `<h2>ARCs waiting for a review</h2><div class="list">${arcs.map(b => bookRow(b)).join("")}</div>` : ""}`;
 }
 
 /* ---------- actions ---------- */

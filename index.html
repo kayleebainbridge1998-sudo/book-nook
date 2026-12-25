@@ -29,8 +29,10 @@
     <button class="iconbtn" data-act="settings" aria-label="Settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg></button>
   </header>
   <main class="screen" id="screen"><div class="spinner" aria-label="Loading" style="margin-top:40vh"></div></main>
-  <button class="fab" id="fab" data-act="addBook" hidden>+ Add book</button>
-  <nav class="tabs" id="tabs" hidden aria-label="Sections"></nav>
+  <div class="dock">
+    <button class="btn wide fab" id="fab" data-act="addBook" hidden>+ Add book</button>
+    <nav class="tabs" id="tabs" hidden aria-label="Sections"></nav>
+  </div>
   <div id="layer"></div>
   <div id="toast" role="status" hidden></div>
   <canvas id="fx" aria-hidden="true"></canvas>

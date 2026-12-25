@@ -31,7 +31,7 @@ export function listenPanel(b) {
   if (!isAudio(b) || !(b.status === "reading" || (b.status === "dnf" && b.listen))) return "";
   const l = b.listen;
   const left = l && l.total > l.at ? `${fmtMins(l.total - l.at)} left` : "";
-  return `<h3>Listening progress</h3><div class="panel">
+  return `<h2>Listening progress</h2><div class="panel">
    ${l ? `<div class="lp-box">${progress(b)}</div><p class="sub" style="margin:4px 0 12px">${[left, l.on ? `Updated ${fmtDay(l.on)}` : ""].filter(Boolean).join(" · ")}</p>`
     : `<p class="sub" style="margin:0 0 12px">Type in how far you've got and Book Nook keeps your place.</p>`}
    <button class="btn soft wide" data-act="listen" data-id="${b.id}">${l ? "Update progress" : "Add how far you've listened"}</button></div>`;

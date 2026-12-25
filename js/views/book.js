@@ -33,7 +33,7 @@ export function bookView(id) {
   ].filter(Boolean).join("");
   return `<button class="back" data-act="back">← Back</button>
   <div class="hero"><button class="coverbtn" data-act="coverSheet" data-id="${b.id}" aria-label="Change cover">${coverHTML(b)}<span class="edit">📷 Change</span></button>
-   <div style="min-width:0"><h2>${esc(b.title || "Untitled")}</h2><div class="a">${esc(b.author || "Unknown author")}</div>
+   <div style="min-width:0"><h1>${esc(b.title || "Untitled")}</h1><div class="a">${esc(b.author || "Unknown author")}</div>
    ${b.series ? `<div class="tag" style="margin-top:6px">${esc(b.series)}${b.seriesNum ? " #" + esc(b.seriesNum) : ""}</div>` : ""}
    ${b.rating || b.spice != null ? `<div style="margin-top:8px">${b.rating ? `${stars(b.rating)}<span class="num">${num(b.rating)}</span>` : ""}</div><div>${b.spice != null ? `${chillies(b.spice)}<span class="num">spice ${b.spice}/5</span>` : ""}</div>` : `<div class="sub" style="margin-top:8px">Not reviewed yet</div>`}
    <div style="margin-top:6px">${statusPill(b)}${b.favourite ? ` <span class="tag peach">💜 Favourite</span>` : ""}</div></div></div>
@@ -46,21 +46,21 @@ export function bookView(id) {
   ${listenPanel(b)}
   ${b.own === "arc" ? arcPanel(b) : ""}
   ${st === "wishlist" && b.release ? `<div class="panel">🎁 Comes out ${fmtDay(b.release, true)}</div>` : ""}
-  ${b.moods?.length || b.pace ? `<h3>Mood & pace</h3><div class="chips wrap" style="padding:0">${(b.moods || []).map(m => `<span class="tag">${esc(m)}</span>`).join("")}${b.pace ? `<span class="tag peach">${esc(b.pace)} pace</span>` : ""}</div>` : ""}
-  ${b.tropes?.length ? `<h3>Tropes</h3><div class="chips wrap" style="padding:0">${b.tropes.map(m => `<span class="tag peach">${esc(m)}</span>`).join("")}</div>` : ""}
-  ${cats.length ? `<h3>Ratings</h3><div class="panel">${shown.map(c => `<div class="cat"><span class="n">${c}</span>${c === "Spice" ? chillies(b.cats[c]) : stars(b.cats[c])}<button class="eye" data-act="hideCat" data-c="${c}" aria-label="Hide ${c} on all books">👁</button></div>`).join("") || `<p class="sub" style="margin:0">All rating categories are hidden.</p>`}
+  ${b.moods?.length || b.pace ? `<h2>Mood & pace</h2><div class="chips wrap" style="padding:0">${(b.moods || []).map(m => `<span class="tag">${esc(m)}</span>`).join("")}${b.pace ? `<span class="tag peach">${esc(b.pace)} pace</span>` : ""}</div>` : ""}
+  ${b.tropes?.length ? `<h2>Tropes</h2><div class="chips wrap" style="padding:0">${b.tropes.map(m => `<span class="tag peach">${esc(m)}</span>`).join("")}</div>` : ""}
+  ${cats.length ? `<h2>Ratings</h2><div class="panel">${shown.map(c => `<div class="cat"><span class="n">${c}</span>${c === "Spice" ? chillies(b.cats[c]) : stars(b.cats[c])}<button class="eye" data-act="hideCat" data-c="${c}" aria-label="Hide ${c} on all books">👁</button></div>`).join("") || `<p class="sub" style="margin:0">All rating categories are hidden.</p>`}
    ${cats.some(c => hidden.has(c)) ? `<div class="chips wrap">Hidden: ${cats.filter(c => hidden.has(c)).map(c => `<button class="chip" data-act="showCat" data-c="${c}">+ ${c}</button>`).join("")}</div>` : ""}</div>` : ""}
-  ${b.favChar ? `<h3>Favourite character</h3><div class="panel">👑 ${esc(b.favChar)}</div>` : ""}
-  ${b.quotes?.length ? `<h3>Favourite quotes</h3><div class="panel">${b.quotes.map(q => `<div class="quote">“${esc(q)}”</div>`).join("")}</div>` : ""}
-  <h3>My review</h3><div class="panel review">${b.review ? esc(b.review) : `<button class="linkbtn" style="padding:0" data-act="edit" data-id="${b.id}">Write your review…</button>`}</div>
-  ${b.summary ? `<h3>Summary</h3><div class="panel review">${esc(b.summary)}</div>` : ""}
-  ${b.status === "dnf" && (b.dnfPage || b.dnfWhy) ? `<h3>Stopped reading</h3><div class="panel">${b.dnfPage ? `Stopped on page ${b.dnfPage}. ` : ""}${esc(b.dnfWhy || "")}</div>` : ""}
-  ${b.shelves?.length ? `<h3>Shelves</h3><div class="chips wrap" style="padding:0">${b.shelves.map(s => `<span class="tag">${esc(s)}</span>`).join("")}</div>` : ""}
+  ${b.favChar ? `<h2>Favourite character</h2><div class="panel">👑 ${esc(b.favChar)}</div>` : ""}
+  ${b.quotes?.length ? `<h2>Favourite quotes</h2><div class="panel">${b.quotes.map(q => `<div class="quote">“${esc(q)}”</div>`).join("")}</div>` : ""}
+  <h2>My review</h2><div class="panel review">${b.review ? esc(b.review) : `<button class="linkbtn" style="padding:0" data-act="edit" data-id="${b.id}">Write your review…</button>`}</div>
+  ${b.summary ? `<h2>Summary</h2><div class="panel review">${esc(b.summary)}</div>` : ""}
+  ${b.status === "dnf" && (b.dnfPage || b.dnfWhy) ? `<h2>Stopped reading</h2><div class="panel">${b.dnfPage ? `Stopped on page ${b.dnfPage}. ` : ""}${esc(b.dnfWhy || "")}</div>` : ""}
+  ${b.shelves?.length ? `<h2>Shelves</h2><div class="chips wrap" style="padding:0">${b.shelves.map(s => `<span class="tag">${esc(s)}</span>`).join("")}</div>` : ""}
   <p class="sub" style="margin-top:16px">🔒 Your reviews are private. They only leave the app when you share one.</p>`;
 }
 function arcPanel(b) {
   const a = b.arc || {};
-  return `<h3>ARC details</h3><div class="panel">
+  return `<h2>ARC details</h2><div class="panel">
    ${a.publisher ? `<div class="ch"><span>Publisher</span><small>${esc(a.publisher)}</small></div>` : ""}
    ${a.source ? `<div class="ch"><span>From</span><small>${esc(a.source)}</small></div>` : ""}
    ${a.release ? `<div class="ch"><span>Release date</span><small>${fmtDay(a.release, true)}</small></div>` : ""}
@@ -86,7 +86,7 @@ export function editView() {
   const opt = (list, v) => list.map(([k, l]) => `<option value="${esc(k)}" ${v === k ? "selected" : ""}>${esc(l)}</option>`).join("");
   const sw = (k, label) => `<div class="toggle">${label}<button type="button" class="sw ${d[k] ? "on" : ""}" data-act="dsw" data-k="${k}" aria-pressed="${!!d[k]}" aria-label="${esc(label)}"></button></div>`;
   return `<button class="back" data-act="cancelEdit">← Cancel</button>
-  <h2>${isNew ? (d.status === "done" ? "Log a past read" : "Add a book") : "Edit book"}</h2>
+  <h1>${isNew ? (d.status === "done" ? "Log a past read" : "Add a book") : "Edit book"}</h1>
   ${d.status === "done" && isNew ? `<p class="sub">Fill in whatever you remember. Everything except the title can stay blank.</p>` : ""}
   <div class="hero" style="align-items:center"><button type="button" class="coverbtn" data-act="coverSheet" data-id="${d.id}" data-draft="1" id="draftCover" aria-label="Choose cover">${coverHTML(d)}<span class="edit">📷 Cover</span></button>
    <div style="flex:1;min-width:0"><div class="field" style="margin-top:0"><label for="e-title">Title</label><input id="e-title" value="${esc(d.title)}" ${isNew && !d.title ? "data-autofocus" : ""}></div>
@@ -97,7 +97,7 @@ export function editView() {
    <div class="field"><label for="e-format">Reading method</label><select id="e-format">${opt(FORMATS.map(f => [f, f]), d.format)}</select></div></div>
   <div class="two"><div class="field"><label for="e-pages">Pages</label><input id="e-pages" type="number" inputmode="numeric" min="0" value="${esc(d.pages || "")}"></div>
    <div class="field"><label for="e-isbn">ISBN</label><input id="e-isbn" inputmode="numeric" value="${esc(d.isbn || "")}"></div></div>
-  <div class="field"><label>How do you have it?</label><div class="seg" id="ownSeg">${Object.entries(OWN).map(([k, l]) => `<button type="button" class="${d.own === k ? "on" : ""}" data-act="dOwn" data-v="${k}">${l.replace("Owned · ", "")}</button>`).join("")}</div></div>
+  <div class="field"><label>How do you have it?</label><div class="seg own" id="ownSeg">${Object.entries(OWN).map(([k, l]) => `<button type="button" class="${d.own === k ? "on" : ""}" data-act="dOwn" data-v="${k}">${l.replace("Owned · ", "")}</button>`).join("")}</div></div>
   <div id="arcBox" ${d.own === "arc" ? "" : "hidden"} class="panel">
    <div class="two"><div class="field" style="margin-top:0"><label for="e-publisher">Publisher</label><input id="e-publisher" value="${esc(a.publisher || "")}"></div>
     <div class="field" style="margin-top:0"><label for="e-source">Where from</label><select id="e-source"><option value="">Choose…</option>${opt(ARC_SOURCES.map(s => [s, s]), a.source)}</select></div></div>
@@ -109,14 +109,14 @@ export function editView() {
   <div id="wishBox" class="field" ${d.status === "wishlist" ? "" : "hidden"}><label for="e-wrelease">Release date (for a reminder)</label><input id="e-wrelease" type="date" value="${esc(d.release || "")}"></div>
   <div id="dnfBox" class="two" ${d.status === "dnf" ? "" : "hidden"}><div class="field"><label for="e-dnfPage">Stopped on page</label><input id="e-dnfPage" type="number" inputmode="numeric" value="${esc(d.dnfPage || "")}"></div><div class="field"><label for="e-dnfWhy">Why?</label><input id="e-dnfWhy" value="${esc(d.dnfWhy || "")}"></div></div>
 
-  <div class="edit-section"><h3>Dates & reading time</h3>
+  <div class="edit-section"><h2>Dates & reading time</h2>
    <div class="two"><div class="field" style="margin-top:0"><label for="e-start">Start date</label><input id="e-start" type="date" value="${esc(d.start || "")}"></div>
     <div class="field" style="margin-top:0"><label for="e-end">End date</label><input id="e-end" type="date" value="${esc(d.end || "")}"></div></div>
    ${sw("datesUnknown", "Dates unknown, but finished")}
    ${timeFields(d.time)}</div>
 
   ${reviewSection(d, allTropes)}
-  <div class="edit-section"><h3>Shelves</h3>${sw("favourite", "💜 Favourite")}
+  <div class="edit-section"><h2>Shelves</h2>${sw("favourite", "💜 Favourite")}
    ${shelves.length ? `<div class="chips wrap" id="shelves">${chipSet("shelves", shelves, d.shelves || [])}</div>` : `<p class="sub">Make your own shelves (Signed copies, Book club…) from the Home tab.</p>`}</div>
   <div class="savebar"><button class="btn" style="flex:1" data-act="saveEdit">${isNew ? "Save book" : "Save changes"}</button></div>
   ${isNew ? "" : `<button class="btn danger wide" style="margin-top:6px" data-act="delBook" data-id="${d.id}">Delete this book</button>`}`;

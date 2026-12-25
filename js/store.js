@@ -11,7 +11,7 @@ const books = new Map();
 let profile = {};
 let dirty = new Set();          // book ids waiting to upload
 let profileDirty = false;
-let lastPull = null;
+let lastPull = null, lastFull = 0;   // newest change downloaded so far; when everything was last downloaded
 const listeners = new Set();
 export const syncState = { status: "idle", last: null, error: "" }; // idle | syncing | offline | error
 
@@ -36,12 +36,12 @@ const kvSet = (k, v) => tx("kv", "readwrite", s => s.put(v, k));
 async function persistBooks(list) { if (idb) await tx("books", "readwrite", s => list.forEach(b => s.put(b))); }
 async function persistMeta() {
   if (!idb) return;
-  await kvSet("dirty", [...dirty]); await kvSet("profile", profile); await kvSet("profileDirty", profileDirty); await kvSet("lastPull", lastPull);
+  await kvSet("dirty", [...dirty]); await kvSet("profile", profile); await kvSet("profileDirty", profileDirty); await kvSet("lastPull", lastPull); await kvSet("lastFull", lastFull);
 }
 
 /* ---------- lifecycle ---------- */
 export async function init(userId) {
-  uid = userId; books.clear(); dirty = new Set(); profile = {}; lastPull = null;
+  uid = userId; books.clear(); dirty = new Set(); profile = {}; lastPull = null; lastFull = 0;
   try {
     idb = await openDB("booknook_" + userId);
     const all = await tx("books", "readonly", s => s.getAll());
@@ -50,6 +50,7 @@ export async function init(userId) {
     profile = (await kvGet("profile")) || {};
     profileDirty = !!(await kvGet("profileDirty"));
     lastPull = (await kvGet("lastPull")) || null;
+    lastFull = (await kvGet("lastFull")) || 0;
   } catch (e) { console.warn("IndexedDB unavailable, running from memory", e); idb = null; }
   emit();
   sync();
@@ -61,18 +62,26 @@ export async function init(userId) {
   }
 }
 let wired = false;
-export function reset() { try { idb?.close(); } catch { } uid = null; idb = null; books.clear(); dirty.clear(); profile = {}; profileDirty = false; lastPull = null; emit(); }
+export function reset() { try { idb?.close(); } catch { } uid = null; idb = null; books.clear(); dirty.clear(); profile = {}; profileDirty = false; lastPull = null; lastFull = 0; emit(); }
 /** Delete this account's copy of the library from the device (used on sign-out). */
 export async function wipeLocal(userId) {
   reset();
   await new Promise(res => { const r = indexedDB.deleteDatabase("booknook_" + userId); r.onsuccess = r.onerror = r.onblocked = () => res(); });
 }
 
+/** The time to stamp on a change: now, but always later than the version being changed. Without this, an edit made on
+ *  a device whose clock runs slow looks older than the copy it replaced, and the other devices ignore it. */
+function stampAfter(...previous) {
+  let t = Date.now();
+  for (const p of previous) { const v = Date.parse(p || ""); if (v >= t) t = v + 1; }
+  return new Date(t).toISOString();
+}
+
 /* ---------- books ---------- */
 export const allBooks = () => [...books.values()].filter(b => !b.deleted);
 export const getBook = id => { const b = books.get(id); return b && !b.deleted ? b : null; };
 export async function saveBook(b, { quiet } = {}) {
-  b.updatedAt = new Date().toISOString();
+  b.updatedAt = stampAfter(b.updatedAt, books.get(b.id)?.updatedAt);
   if (!b.addedAt) b.addedAt = b.updatedAt;
   books.set(b.id, b); dirty.add(b.id);
   await persistBooks([b]); await persistMeta();
@@ -82,7 +91,7 @@ export async function saveBook(b, { quiet } = {}) {
 }
 export async function saveMany(list) {
   const now = new Date().toISOString();
-  list.forEach(b => { b.updatedAt = now; if (!b.addedAt) b.addedAt = now; books.set(b.id, b); dirty.add(b.id); });
+  list.forEach(b => { b.updatedAt = stampAfter(b.updatedAt, books.get(b.id)?.updatedAt); if (!b.addedAt) b.addedAt = now; books.set(b.id, b); dirty.add(b.id); });
   await persistBooks(list); await persistMeta(); emit(); schedulePush();
 }
 export async function deleteBook(id) {
@@ -93,15 +102,15 @@ export async function deleteBook(id) {
 /* ---------- profile / settings ---------- */
 export const getProfile = () => profile;
 export async function saveProfile(patch) {
-  const now = new Date().toISOString(), ts = { ...(profile._ts || {}) };
+  const ts = { ...(profile._ts || {}) };
   // Remember when each setting last changed, so two devices' changes can be merged field by field.
   for (const [k, v] of Object.entries(patch)) {
     if (k === "pet" && v && typeof v === "object") {
       const old = profile.pet || {};
-      for (const sk of new Set([...Object.keys(old), ...Object.keys(v)])) if (JSON.stringify(old[sk]) !== JSON.stringify(v[sk])) ts["pet." + sk] = now;
-    } else ts[k] = now;
+      for (const sk of new Set([...Object.keys(old), ...Object.keys(v)])) if (JSON.stringify(old[sk]) !== JSON.stringify(v[sk])) ts["pet." + sk] = stampAfter(ts["pet." + sk]);
+    } else ts[k] = stampAfter(ts[k]);
   }
-  profile = { ...profile, ...patch, _ts: ts, updatedAt: now };
+  profile = { ...profile, ...patch, _ts: ts, updatedAt: stampAfter(profile.updatedAt) };
   profileDirty = true; await persistMeta(); emit(); schedulePush();
 }
 
@@ -126,8 +135,8 @@ async function doSync() {
         const chunk = ids.slice(i, i + 200).map(id => books.get(id)).filter(Boolean);
         // updated_at is the upload time (not the edit time), so other devices' "changed since" downloads
         // also pick up edits that were made offline and uploaded later. The edit time stays in data.updatedAt.
-        const sent = new Date().toISOString();
-        const rows = chunk.map(b => { const { deleted, ...data } = b; return { id: b.id, user_id: uid, data, deleted: !!deleted, updated_at: sent }; });
+        // "now" is filled in by the database from its own clock, so a wrong clock on this device can't hide the change.
+        const rows = chunk.map(b => { const { deleted, ...data } = b; return { id: b.id, user_id: uid, data, deleted: !!deleted, updated_at: "now" }; });
         const { error } = await sb.from("books").upsert(rows);
         if (error) throw error;
         chunk.forEach(b => { if (books.get(b.id)?.updatedAt === b.updatedAt) dirty.delete(b.id); });
@@ -140,12 +149,14 @@ async function doSync() {
     if (remote) profile = mergeProfiles(profile, remote);
     if (profileDirty) {
       const snap = profile.updatedAt;
-      const { error } = await sb.from("profiles").upsert({ id: uid, data: profile, updated_at: new Date().toISOString() });
+      const { error } = await sb.from("profiles").upsert({ id: uid, data: profile, updated_at: "now" });
       if (error) throw error;
       if (profile.updatedAt === snap) profileDirty = false;
     }
     // 2. download changes made on other devices
-    const since = lastPull ? new Date(new Date(lastPull).getTime() - 5 * 60e3).toISOString() : null;
+    // Once a day, download everything instead: that catches anything an older version of the app stamped with a wrong clock.
+    const full = !lastPull || !(Math.abs(Date.now() - lastFull) < 24 * 3600e3);
+    const since = !full ? new Date(new Date(lastPull).getTime() - 5 * 60e3).toISOString() : null;
     let from = 0, newest = lastPull, changed = [];
     for (;;) {
       let q = sb.from("books").select("id,data,deleted,updated_at").order("updated_at", { ascending: true }).range(from, from + 999);
@@ -158,13 +169,16 @@ async function doSync() {
         if (!local || (!dirty.has(r.id) && (local.updatedAt || "") < remoteTime) || (dirty.has(r.id) && (local.updatedAt || "") < remoteTime)) {
           const b = { ...r.data, id: r.id, deleted: r.deleted, updatedAt: remoteTime };
           books.set(r.id, b); changed.push(b); dirty.delete(r.id);
+        } else if (!dirty.has(r.id) && r.data?.updatedAt && local.updatedAt > r.data.updatedAt) {
+          // This device has the newer version (another device uploaded an older offline edit over it): send it again.
+          dirty.add(r.id); schedulePush();
         }
         if (!newest || r.updated_at > newest) newest = r.updated_at;
       }
       if (data.length < 1000) break;
       from += 1000;
     }
-    lastPull = newest;
+    lastPull = newest; if (full) lastFull = Date.now();
     if (changed.length) await persistBooks(changed);
     await persistMeta();
     syncState.status = "idle"; syncState.last = new Date();

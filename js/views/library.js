@@ -24,7 +24,7 @@ function filtered() {
 export function libraryView() {
   const L = S.lib, list = sortBooks(filtered(), L.sort), all = allBooks();
   const active = [L.genre && `Genre: ${L.genre}`, L.format && L.format, L.own && OWN[L.own], L.trope && `Trope: ${L.trope}`, L.shelf && (L.shelf === "__fav" ? "Favourites" : `Shelf: ${L.shelf}`)].filter(Boolean);
-  return `<h2>Library</h2><p class="sub">Every book you've logged, with its review.</p>
+  return `<h1>Library</h1><p class="sub">Every book you've logged, with its review.</p>
   <div class="search">🔍<input id="libQ" type="search" placeholder="Search title, author, series or ISBN" value="${esc(L.q)}" autocomplete="off"></div>
   <div class="chips">${STAT_CHIPS.map(([k, l]) => `<button class="chip ${L.status === k ? "on" : ""}" data-act="libStatus" data-v="${k}">${l}</button>`).join("")}</div>
   <div class="row-between" style="margin-top:10px">

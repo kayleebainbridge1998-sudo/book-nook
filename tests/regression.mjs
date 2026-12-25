@@ -145,8 +145,43 @@ seed(db, uid, email, fx);
   check("Sync: a failed upload shows the warning", await A.page.isVisible("#syncBadge"));
   db.failNext = 0; await syncNow(A.page);
   check("Sync: retry uploads once, no duplicates", db.books.get(ids[2]).data.title === "Retry me" && [...db.books.values()].filter(r => r.id === ids[2]).length === 1);
+  // A's clock runs 20 minutes slow. B has already downloaded newer changes, then A edits the same book, another book and a setting.
+  await edit(B.page, ids[0], "B was here"); await sleep(1800); await syncNow(B.page); await syncNow(A.page);
+  await A.page.evaluate(() => { window.__clockOffset = -20 * 60e3; });
+  await edit(A.page, ids[0], "Slow clock, same book"); await edit(A.page, ids[1], "Slow clock, other book");
+  await A.page.evaluate(() => document.querySelector('[data-act="settings"]').click()); await A.page.fill("#s-name", "Slow name"); await A.page.click('[data-act="saveSettings"]');
+  await sleep(1800); await syncNow(A.page); await syncNow(B.page);
+  const got = [(await idbBook(B.page, uid, ids[0]))?.title, (await idbBook(B.page, uid, ids[1]))?.title];
+  check("Sync: edits from a device with a slow clock arrive", got.join() === "Slow clock, same book,Slow clock, other book", got.join(" | "));
+  check("Sync: settings from a device with a slow clock arrive", (await B.page.textContent("#owner")).startsWith("Slow name"), await B.page.textContent("#owner"));
+  await A.page.evaluate(() => { window.__clockOffset = 0; });
+  // An older offline edit must not leave the devices disagreeing: the most recent edit ends up everywhere.
+  await A.ctx.setOffline(true); await edit(A.page, ids[2], "Older offline edit"); await sleep(50);
+  await edit(B.page, ids[2], "Newest edit"); await sleep(1800); await syncNow(B.page);
+  await A.ctx.setOffline(false); await syncNow(A.page); await syncNow(B.page); await sleep(1800); await syncNow(A.page);
+  const last = [(await idbBook(A.page, uid, ids[2]))?.title, (await idbBook(B.page, uid, ids[2]))?.title, db.books.get(ids[2]).data.title];
+  check("Sync: the most recent edit wins on every device", last.every(t => t === "Newest edit"), last.join(" | "));
   for (const d of [A, B]) if (d.page.errors.length) check("No page errors", false, d.page.errors[0]);
   await A.ctx.close(); await B.ctx.close();
+}
+
+/* ---------- 9. layout and headings, on a small phone ---------- */
+{
+  const { ctx, page } = await device(browser, db, base, { session, w: 375, h: 667 });
+  await page.goto(base); await page.waitForFunction(() => document.body.innerText.includes("Rated Book"));
+  const badHeads = [], covered = [];
+  for (const r of ["shelf", "library", "tbr", "month", "stats", "challenges", "book/" + rated, "edit"]) {
+    if (r === "edit") await page.click('[data-act="edit"]'); else await page.evaluate(h => { location.hash = h; }, r);
+    await sleep(400);
+    const lv = await page.evaluate(() => [...document.querySelectorAll("#screen h1,#screen h2,#screen h3,#screen h4")].map(h => +h.tagName[1]));
+    if (lv[0] !== 1 || lv.filter(x => x === 1).length !== 1 || lv.some((x, i) => i && x > lv[i - 1] + 1)) badHeads.push(r + ":" + lv.join(""));
+    // Scrolled to the very end, the last thing on the page must be clear of the bottom bar.
+    const gap = await page.evaluate(() => { const s = document.getElementById("screen"); s.scrollTop = s.scrollHeight; return document.querySelector(".dock").getBoundingClientRect().top - s.lastElementChild.getBoundingClientRect().bottom; });
+    if (gap < 0) covered.push(`${r} by ${Math.round(-gap)}px`);
+  }
+  check("Headings: every page has one main heading and no skipped levels", !badHeads.length, badHeads.join(", "));
+  check("Layout: the bottom bar never covers the end of a page", !covered.length, covered.join(", "));
+  await ctx.close();
 }
 
 check("Nothing reached the real Supabase project", !blocked.some(u => u.includes("supabase.co")));

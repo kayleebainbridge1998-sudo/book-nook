@@ -13,7 +13,7 @@ export function statsView() {
   const thisY = new Date().getFullYear(); if (!years.includes(thisY)) years.unshift(thisY);
   const Y = S.statsYear, list = finishedIn(Y);
   const chips = `<div class="chips">${years.map(y => `<button class="chip ${Y === y ? "on" : ""}" data-act="statsYear" data-v="${y}">${y}</button>`).join("")}<button class="chip ${Y === "all" ? "on" : ""}" data-act="statsYear" data-v="all">All time</button></div>`;
-  if (!list.length) return `<h2>Stats</h2>${chips}<div class="empty"><b>No finished books ${Y === "all" ? "yet" : "in " + Y}</b>Finish a book with “✓ Finish & review” and your charts appear here.</div>`;
+  if (!list.length) return `<h1>Stats</h1>${chips}<div class="empty"><b>No finished books ${Y === "all" ? "yet" : "in " + Y}</b>Finish a book with “✓ Finish & review” and your charts appear here.</div>`;
   const pages = list.reduce((a, b) => a + (+b.pages || 0), 0);
   const rated = list.filter(b => b.rating > 0), avg = rated.length ? rated.reduce((a, b) => a + +b.rating, 0) / rated.length : 0;
   const durs = list.filter(b => b.start && b.end).map(b => Math.max(1, Math.round((new Date(b.end) - new Date(b.start)) / 864e5) + 1));
@@ -34,19 +34,19 @@ export function statsView() {
   const owned = count(list, b => b.own && b.own !== "none" ? OWN[b.own].replace("Owned · ", "") : null);
   const starBins = [["5 ★", b => b.rating >= 5], ["4.25 – 4.75 ★", b => b.rating > 4 && b.rating < 5], ["4 ★", b => b.rating === 4], ["3.25 – 3.75 ★", b => b.rating > 3 && b.rating < 4], ["3 ★ or less", b => b.rating > 0 && b.rating <= 3]].map(([l, f]) => [l, rated.filter(f).length]);
   const spiced = list.filter(b => b.spice != null);
-  return `<h2>Stats</h2>${chips}
+  return `<h1>Stats</h1>${chips}
   <div class="tiles"><div><b>${list.length.toLocaleString()}</b><small>books read</small></div><div><b>${pages.toLocaleString()}</b><small>pages read</small></div>
    <div><b>${avg ? avg.toFixed(2) + "★" : "—"}</b><small>average rating</small></div><div><b>${avgDays ? avgDays.toFixed(1) + " days" : "—"}</b><small>average per book</small></div></div>
-  <div class="chart"><h4>Books read per ${Y === "all" ? "year" : "month"}</h4><p class="cap">Best: ${esc(perPeriod[best][0])} with ${plural(perPeriod[best][1], "book")}</p>${vbars(perPeriod, "books", hi)}</div>
-  <div class="chart"><h4>Pages read per ${Y === "all" ? "year" : "month"}</h4><p class="cap">Total ${pages.toLocaleString()}</p>${vbars(pagesPer, "pages", hi)}</div>
-  <div class="chart"><h4>Genres read</h4>${donut(count(list, b => b.genre || "No genre"), list.length, "books")}</div>
-  <div class="chart"><h4>Reading methods</h4>${donut(count(list, b => b.format), count(list, b => b.format).length, "methods")}</div>
-  <div class="chart"><h4>Owned vs ARC</h4>${donut(owned, (owned.find(o => o[0] === "ARC") || [0, 0])[1], "ARCs")}</div>
-  <div class="chart"><h4>Moods</h4>${donut(count(list, b => b.moods), (count(list, b => b.moods)[0] || ["", 0])[1], (count(list, b => b.moods)[0] || ["none"])[0])}</div>
-  <div class="chart"><h4>Star ratings given</h4>${hbars(starBins.filter(r => r[1]), "books")}</div>
-  <div class="chart"><h4>Spice levels</h4>${hbars([0, 1, 2, 3, 4, 5].map(n => [n + " 🌶️", spiced.filter(b => +b.spice === n).length]).filter(r => r[1]), "books")}</div>
-  <div class="chart"><h4>Top authors</h4>${hbars(count(list, b => (b.author || "").split(",")[0].trim()).slice(0, 6), "books")}</div>
-  <div class="chart"><h4>Top tropes</h4>${hbars(count(list, b => b.tropes).slice(0, 6), "books")}</div>
+  <div class="chart"><h2>Books read per ${Y === "all" ? "year" : "month"}</h2><p class="cap">Best: ${esc(perPeriod[best][0])} with ${plural(perPeriod[best][1], "book")}</p>${vbars(perPeriod, "books", hi)}</div>
+  <div class="chart"><h2>Pages read per ${Y === "all" ? "year" : "month"}</h2><p class="cap">Total ${pages.toLocaleString()}</p>${vbars(pagesPer, "pages", hi)}</div>
+  <div class="chart"><h2>Genres read</h2>${donut(count(list, b => b.genre || "No genre"), list.length, "books")}</div>
+  <div class="chart"><h2>Reading methods</h2>${donut(count(list, b => b.format), count(list, b => b.format).length, "methods")}</div>
+  <div class="chart"><h2>Owned vs ARC</h2>${donut(owned, (owned.find(o => o[0] === "ARC") || [0, 0])[1], "ARCs")}</div>
+  <div class="chart"><h2>Moods</h2>${donut(count(list, b => b.moods), (count(list, b => b.moods)[0] || ["", 0])[1], (count(list, b => b.moods)[0] || ["none"])[0])}</div>
+  <div class="chart"><h2>Star ratings given</h2>${hbars(starBins.filter(r => r[1]), "books")}</div>
+  <div class="chart"><h2>Spice levels</h2>${hbars([0, 1, 2, 3, 4, 5].map(n => [n + " 🌶️", spiced.filter(b => +b.spice === n).length]).filter(r => r[1]), "books")}</div>
+  <div class="chart"><h2>Top authors</h2>${hbars(count(list, b => (b.author || "").split(",")[0].trim()).slice(0, 6), "books")}</div>
+  <div class="chart"><h2>Top tropes</h2>${hbars(count(list, b => b.tropes).slice(0, 6), "books")}</div>
   ${Y !== "all" ? `<button class="btn wide" style="margin-top:14px" data-act="wrapped">🦇 Open ${Y} Wrapped</button>` : ""}`;
 }
 on("statsYear", el => { S.statsYear = el.dataset.v === "all" ? "all" : +el.dataset.v; rerender(); });
